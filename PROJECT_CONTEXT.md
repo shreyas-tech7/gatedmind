@@ -4,7 +4,7 @@ What it is: a permission-aware RAG demo. It answers questions from synthetic com
 measures how often each of four enforcement modes leaks a document the asker may not read.
 It is a demo, not a security product. Identity is a test token, not authentication.
 
-Status: see PROGRESS.md and feature_list.json.
+Status: finished portfolio piece, in maintenance. See PROGRESS.md and feature_list.json.
 
 Stack: Python 3.11+, SQLite, BM25 (numpy), FastEmbed with all-MiniLM-L6-v2 (optional extra `dense`),
 a hash embedder for tests, the official MCP Python SDK (`mcp==2.3.0`), pytest, ruff.
@@ -32,6 +32,8 @@ Layout:
 - `src/gatedmind/audit.py`, `tools.py`, `mcp_server.py`: audit log and MCP tools.
 - `src/gatedmind/report.py`: README and results page writer.
 - `tests/`: offline tests, `tests/test_leaks.py` is the leak gate.
+- `AGENTS.md`: shared agent rules and this repo's commands. `RUNBOOK.md`: start, stop, roll back, health, errors.
+- `SCOPE.md` and `evals/cases.jsonl`: what the MCP tools may do, with the tests that prove it.
 
 Rules:
 
@@ -43,3 +45,9 @@ Rules:
 Skills that fit: superpowers test-driven-development, systematic-debugging, verification-before-completion.
 
 Do not read: `.venv/`, `.cache/`, `data/seed*/` in full (large JSON), `docs/build/BUILD_PROMPT.md` unless resuming.
+
+Next work:
+
+1. Take the identity from a verified sign-in instead of a test token, if the demo grows.
+2. A per-access-set BM25 index to close the corpus word statistics gap (see README Limits).
+3. Rerun the eval with the dense extra in CI on a schedule.

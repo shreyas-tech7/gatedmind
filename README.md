@@ -129,6 +129,28 @@ uv pip install --python .venv/bin/python -e ".[dense]"
 
 To use the MCP server from a client, run `gatedmind serve --seed 1 --audit logs/audit.jsonl` as a stdio server. It has three tools: `search`, `get_doc` and `who_knows`. Each takes an `identity` such as `p005`. A real transcript is in [docs/DEMO.md](docs/DEMO.md).
 
+### Environment variables
+
+No keys are needed. The one optional name is in `.env.example`: `GATEDMIND_CACHE`, the folder for the FastEmbed model files. It defaults to `.cache/` in the repo.
+
+### Deploy
+
+There is nothing to deploy. gatedmind runs locally, and the MCP server runs over stdio on your machine. Day to day steps are in [RUNBOOK.md](RUNBOOK.md).
+
+### Folder map
+
+| Folder | What is in it |
+| --- | --- |
+| `src/gatedmind/` | The package. Org generator, index, modes, fake model, metrics, MCP tools |
+| `tests/` | The pytest suite. It runs offline. `test_leaks.py` is the leak gate |
+| `data/` | The synthetic company and questions for the build seed and the held out seed |
+| `results/` | Eval results. This README reads its numbers from here |
+| `scripts/` | Model fetch, MCP smoke test, link checker, social preview |
+| `evals/` | Behaviour cases for the MCP tools and the modes |
+| `docs/` | Walkthrough, security checks, release check and the build prompt |
+
+Agent rules are in [AGENTS.md](AGENTS.md). What the MCP tools may do is in [SCOPE.md](SCOPE.md).
+
 ## Limits
 
 - **This is not authentication.** The `identity` argument is a test token. Anyone who can reach the server can claim any identity. A real system must take the identity from a verified sign-in, outside the model's reach.

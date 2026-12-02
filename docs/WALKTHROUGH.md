@@ -41,6 +41,7 @@ The repo makes a fake company. The company has people and documents. Each docume
 - `test_audit_and_tools.py` checks the tools and that no document text reaches the audit log.
 - `test_mcp_smoke.py` starts the real MCP server and calls each tool.
 - `test_cli.py` checks the seed guard. `test_repo.py` checks the README and the docs.
+- `test_evals.py` checks that every case in `evals/cases.jsonl` names a test that exists.
 
 ## Scripts (`scripts/`)
 
@@ -53,4 +54,8 @@ The repo makes a fake company. The company has people and documents. Each docume
 
 - `init.sh` installs, lints, checks links and runs every test.
 - `PROGRESS.md`, `HANDOVER.md`, `BLOCKERS.md`, `DECISIONS.md` and `feature_list.json` are the build's memory.
-- `.github/workflows/ci.yml` runs `init.sh`, the README check and the MCP smoke test.
+- `.github/workflows/ci.yml` runs `init.sh`, the README check and the MCP smoke test. Its hygiene job checks the required files, refuses tracked env files and runs gitleaks.
+- `AGENTS.md` holds the shared agent rules and this repo's commands. `CLAUDE.md` loads it.
+- `RUNBOOK.md` says how to start, stop, roll back and check the tool.
+- `SCOPE.md` says what the MCP tools may do. `evals/cases.jsonl` lists behaviour cases, each tied to a test.
+- `.gitattributes` sets LF line endings and marks images as binary.
