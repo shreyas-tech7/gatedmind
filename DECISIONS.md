@@ -1,5 +1,19 @@
 # Decisions
 
+Newest entry on top, right after the --- line. New entries use the D-00X format. The one line entries below the new ones are the original build log, kept as written.
+
+---
+
+## D-001: December 2026 cleanup
+- Date: 2026-12-02
+- Status: Accepted
+- Decision: December 2026 cleanup: standard files, CI checks, fixes listed in PR. Added AGENTS.md, RUNBOOK.md, SCOPE.md, evals/cases.jsonl and .gitattributes, and a hygiene CI job (required files, no tracked env files, gitleaks).
+- Why: Every repo now has the same agent rules, the same safety checks in CI and a runbook. The MCP tools serve agents, so their limits are written down and tied to tests.
+- Options we skipped: Moving the existing one line entries into the new format (it would rewrite history for no gain). Real sign-in for the MCP server (out of scope for a demo).
+- Undo cost: low. Revert the merge commit.
+
+## Original build log
+
 One line per choice: what was picked, what else was weighed, and why.
 
 - Name: `gatedmind`. On 2026-11-20 `https://pypi.org/pypi/gatedmind/json` and `https://registry.npmjs.org/gatedmind` both answered 404, and a web search for "gatedmind" github showed no well-known project. Backups `orgbrain` and `orgmind` were not needed. The repo name already matches.
