@@ -120,3 +120,20 @@ def test_client_lists_the_documents_a_user_can_view():
             return {"objects": ["document:d001", "document:d007"]}
 
     assert Fake().list_documents("p001") == {"d001", "d007"}
+
+
+def test_get_doc_follows_the_resolver_like_search(tmp_path):
+    """Broken case: with a stricter resolver, `search` returned nothing but `get_doc` still
+    served the full text, because `doc_allowed` read only the SQL grants."""
+    from gatedmind import cli
+
+    index = cli.open_index(1, None)
+    who = "p037"
+    doc = next(d for d in index.doc_ids if index.doc_allowed(who, d))
+    index.resolver = lambda ident: set()
+    try:
+        assert not index.doc_allowed(who, doc)
+        index.resolver = lambda ident: {doc}
+        assert index.doc_allowed(who, doc)
+    finally:
+        index.resolver = None

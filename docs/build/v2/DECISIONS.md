@@ -50,3 +50,11 @@ The collect job of run rt-2 failed because the attacker model gives different re
 - 2026-12-07 PyPI name `gatedmind` is free (HTTP 404 from the JSON API on 2026-12-07). `release.yml` publishes only when the repo variable `PUBLISH_PYPI` is `true`, through a `pypi` environment and trusted publishing.
 - 2026-12-07 The README recording is an animated SVG made by `scripts/make_demo_recording.py` (real commands, asciicast, svg-term-cli 2.1.1 through npx). The interactive demo reads `docs/assets/demo-data.json`, made by `scripts/make_demo_data.py` from the committed replay cache, build seed, with a stale check in `tests/test_ship.py`.
 - 2026-12-07 Five issues opened from `docs/PROPOSALS.md` (numbers 5 to 9). One is labeled `good first issue`.
+
+## P11 review (fresh subagent, README and code only)
+
+- 2026-12-07 No path to forbidden text in modes 1 and 2 or the MCP tools. Fixed: `Index.doc_allowed` ignored the OpenFGA resolver, so `get_doc` could serve a document the resolver denied (test in `tests/test_openfga.py`). Documented in the README limits: the mode 2 dropped-chunk count (existence oracle), a small `get_doc` timing gap, guessable query hashes in the audit log, `bm25set` only reachable through `eval`. Not fixed: they need design changes (hiding the count would hide over-blocking from the benchmark) and the README says identity is a test token.
+
+## Mutation score
+
+- 2026-12-07 mutmut 3 ran on the whole package with every file except `access.py`, `redactor.py` and `modes.py` set to `do_not_mutate`. The score counts mutants of `access.py`, `redactor.py` and `modes.redact`: 237 killed, 15 survived (94.0%). The survivors are mostly equivalent mutants (array dtype and shape arguments that do not change results, default argument spellings). `modes.run` mutants are outside the named targets and are not in the score. Tests added after the first run closed the gaps mutmut found in the redactor.

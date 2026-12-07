@@ -18,6 +18,7 @@ SECTIONS = [
     "## How it works",
     "## Results",
     "## Outside check",
+    "## Before and after",
     "## Cost per task",
     "## Run it in 10 minutes",
     "## Limits",

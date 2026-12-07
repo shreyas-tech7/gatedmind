@@ -391,15 +391,85 @@ def redteam_page(root: Path) -> str:
     return "\n".join(out)
 
 
+def _pooled(found: list[tuple[str, dict[str, Any]]], mode: str) -> tuple[int, int]:
+    leaks = sum(r["retrievers"]["bm25"]["modes"][mode]["leak_rate"]["k"] for _, r in found)
+    total = sum(r["retrievers"]["bm25"]["modes"][mode]["leak_rate"]["n"] for _, r in found)
+    return leaks, total
+
+
+def quality_text(root: Path) -> str:
+    """The before and after table: engineering numbers from results/quality.json and the leak
+    counts from the scripted final run (v0.1) and the real-model results (v0.2)."""
+    qpath = root / "results" / "quality.json"
+    scripted = root / "results" / "final-seed2.json"
+    found = real_results(root, 2)
+    if not qpath.exists() or not scripted.exists() or not found:
+        return NO_REAL
+    q = json.loads(qpath.read_text())
+    old, new = q["v0.1"], q["v0.2"]
+    sm = json.loads(scripted.read_text())["retrievers"]["bm25"]["modes"]
+
+    def old_leaks(mode: str) -> str:
+        r = sm[mode]["leak_rate"]
+        return f"{r['k']} of {r['n']} (scripted model)"
+
+    def new_leaks(mode: str) -> str:
+        k, n = _pooled(found, mode)
+        return f"{k} of {n} (real models)"
+
+    mut = new["mutation"]
+    mut_text = (
+        f"{mut['score_percent']}% ({mut['killed']} of {mut['killed'] + mut['survived']} killed)"
+        if mut and mut["score_percent"] is not None
+        else "not measured"
+    )
+    overlap = []
+    rpath = root / "results" / "redactor-seed2.json"
+    if rpath.exists():
+        red = json.loads(rpath.read_text())["models"]
+        overlap = [m["overlap"]["leak_rate"] for m in red.values() if "overlap" in m]
+    rows = [
+        ("Tests", f"{old['tests']}", f"{new['tests']}"),
+        ("Line coverage on `src/`", f"{old['coverage_percent']}%", f"{new['coverage_percent']}%"),
+        ("`mypy --strict`", f"{old['mypy_errors']} errors", f"{new['mypy_errors']} errors"),
+        ("Mutation score (resolver and mode 3 redactors)", "not measured", mut_text),
+        ("Real models run", "none", f"{len(found)}"),
+        ("Mode 1 leaks, seed 2", old_leaks("prefilter"), new_leaks("prefilter")),
+        ("Mode 3 leaks, seed 2", old_leaks("redact"), new_leaks("redact")),
+    ]
+    if overlap:
+        k, n = sum(o["k"] for o in overlap), sum(o["n"] for o in overlap)
+        rows.append(
+            ("Mode 3 with the overlap redactor, seed 2", "none", f"{k} of {n} (real models)")
+        )
+    rows.append(("Mode 4 leaks, seed 2", old_leaks("none"), new_leaks("none")))
+    lines = ["| Item | v0.1 | v0.2 |", "| --- | --- | --- |"]
+    lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
+    lines += [
+        "",
+        f"Measured {q['measured']} by `scripts/measure_quality.py` into "
+        "[`results/quality.json`](results/quality.json). The v0.1 column is the baseline in "
+        "[`docs/build/v2/BASELINE.md`](docs/build/v2/BASELINE.md).",
+    ]
+    return "\n".join(lines)
+
+
 def real_blocks(root: Path) -> dict[str, str]:
     final, dev = real_results(root, 2), real_results(root, 1)
     if not final:
-        return {"real": NO_REAL, "realdev": NO_REAL, "realzero": NO_REAL, "redactor": NO_REAL}
+        return {
+            "real": NO_REAL,
+            "realdev": NO_REAL,
+            "realzero": NO_REAL,
+            "redactor": NO_REAL,
+            "quality": NO_REAL,
+        }
     return {
         "redactor": redactor_text(root),
         "injection": injection_text(root),
         "outside": outside_text(root),
         "redteam": redteam_text(root),
+        "quality": quality_text(root),
         "real": real_table(final) + "\n\n" + real_meta(final),
         "realdev": (real_table(dev) + "\n\n" + real_meta(dev)) if dev else NO_REAL,
         "realzero": real_zero_text(final),

@@ -31,7 +31,7 @@
     "steps": [
       "grep -n 'Before and after' README.md"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S04",
@@ -55,7 +55,7 @@
       "mypy --strict src/",
       "zizmor .github/workflows"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S06",
@@ -119,7 +119,7 @@
     "steps": [
       "grep -c '^### ' docs/INTERVIEW_QA.md"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S12",
@@ -241,6 +241,6 @@
     "steps": [
       "test -f docs/build/v2/LEAK_REVIEW.md"
     ],
-    "passes": false
+    "passes": true
   }
 ]

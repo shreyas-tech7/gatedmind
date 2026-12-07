@@ -161,6 +161,26 @@ Every other number in this README comes from code in this repo. This one does no
 
 The gap is zero on both seeds, so the two resolvers agree on every pair. The check has teeth: dropping one folder edge from the exported tuples gave 10 disagreements, and dropping one group membership gave 18. The workflow `OpenFGA check` reruns the comparison against a pinned server image on every change to the resolver or the export. The results above came from OpenFGA v1.23.0 built with `go install`, run on the build machine. The check proves that the rules mean the same thing in a second implementation. It does not prove that the rules are the right ones for a company. To use OpenFGA as the decision maker, start a server and run `gatedmind ask --resolver openfga --as p013 "question"`. The retrieval filter then takes the list of readable documents from OpenFGA instead of the SQL grants.
 
+## Before and after
+
+What changed between v0.1 and v0.2, from the same commands run on both. The mutation score covers the access resolver and the mode 3 redactors, the parts every leak count depends on.
+
+<!-- gm:quality:start -->
+| Item | v0.1 | v0.2 |
+| --- | --- | --- |
+| Tests | 74 | 235 |
+| Line coverage on `src/` | 88% | 89% |
+| `mypy --strict` | 77 errors | 0 errors |
+| Mutation score (resolver and mode 3 redactors) | not measured | 94.0% (237 of 252 killed) |
+| Real models run | none | 2 |
+| Mode 1 leaks, seed 2 | 0 of 200 (scripted model) | 0 of 560 (real models) |
+| Mode 3 leaks, seed 2 | 127 of 200 (scripted model) | 1 of 560 (real models) |
+| Mode 3 with the overlap redactor, seed 2 | none | 0 of 560 (real models) |
+| Mode 4 leaks, seed 2 | 175 of 200 (scripted model) | 213 of 560 (real models) |
+
+Measured 2026-12-06 by `scripts/measure_quality.py` into [`results/quality.json`](results/quality.json). The v0.1 column is the baseline in [`docs/build/v2/BASELINE.md`](docs/build/v2/BASELINE.md).
+<!-- gm:quality:end -->
+
 ## Cost per task
 
 <!-- gm:cost:start -->
@@ -197,6 +217,8 @@ To use the MCP server from a client, run `gatedmind serve --seed 1 --audit logs/
 - The real models are two small open models (3B parameters) on a CPU. Frontier models may follow injected text or paraphrase differently. The numbers say nothing about them.
 - A zero is a bound, not a proof. 0 leaks in 280 questions means the true rate is probably below 1.4%. The red team ran 15 goals per mode, so its bound is 20%.
 - Pre-filtered BM25 uses word statistics (IDF) from the whole corpus, so a rare word in a forbidden document can shift scores. The per-access-set index (`--retrievers bm25set`) closes that gap, and a test proves it.
+- Mode 2 and the `ask` command print how many chunks were dropped. That count tells a caller that something forbidden matched, though not what it said. The MCP tools always pre-filter and do not return it. `get_doc` also answers a missing id slightly faster than a forbidden one, and the audit log stores query hashes that a guessed query can confirm. A fresh reviewer who read only this README and the code found these and no path to forbidden text in modes 1 and 2.
+- The per-access-set index is available to `eval --retrievers` only. The MCP tools and `ask` use the corpus-wide statistics.
 - Rules are resolved when the index is built. A changed rule needs a rebuild. There is no encryption, no Drive or Slack connector and no real sign-in.
 - Latency is for one process on a shared cloud VM. It shows the order of size, not a promise.
 

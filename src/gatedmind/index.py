@@ -182,6 +182,9 @@ class Index:
         return " ".join(r[0] for r in rows)
 
     def doc_allowed(self, identity: str, doc_id: str) -> bool:
+        """Same answer as `allowed_rows`: the resolver (OpenFGA) decides when one is set."""
+        if self.resolver is not None:
+            return doc_id in self.resolver(identity)
         ps = sorted(self.principals(identity))
         q = (
             "SELECT 1 FROM chunks c JOIN grants g ON g.chunk_id = c.id "  # noqa: S608 (only ? placeholders)

@@ -6,7 +6,16 @@ from gatedmind import report
 
 MARKERS = "".join(
     f"<!-- gm:{n}:start -->\nold\n<!-- gm:{n}:end -->\n"
-    for n in ("real", "realdev", "realzero", "redactor", "injection", "redteam", "outside")
+    for n in (
+        "real",
+        "realdev",
+        "realzero",
+        "redactor",
+        "injection",
+        "redteam",
+        "outside",
+        "quality",
+    )
 )
 
 
