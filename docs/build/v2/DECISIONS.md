@@ -34,3 +34,6 @@ The outside check is OpenFGA, not a second copy of my own rules. The export keep
 
 ## P04 red team: salted keys, seed 1, third family
 The attacker is `gemma2:2b`, a third family next to qwen and llama. The first smoke run failed at replay: Ollama at temperature 0 answered the same attacker prompt differently in two jobs, and a shared cache key kept only one reply. Keys are now salted per mode and goal (`rt:<mode>:<goal doc>`), so each attack is its own recorded conversation and shards never share a key (a reviewer found the per-mode salt still let two shards collide). The red team runs on seed 1 only because it tunes nothing and has no held-out step.
+
+## S05 workflows and pins
+Every action in every workflow is pinned by full SHA with the tag in a comment. SHAs for `setup-python` v5.6.0, `codeql-action` v3.39.4 and `scorecard-action` v2.4.3 came from anonymous `git ls-remote --tags` (peeled commit ids). `ci.yml` and `bench.yml` checkouts now set `persist-credentials: false`. CodeQL, Scorecard and Dependabot (pip and github-actions) are added. They only run once the branch reaches GitHub's default branch, so the owner checks the first runs (HUMAN_STEPS).
