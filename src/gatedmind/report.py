@@ -111,10 +111,14 @@ def blocks(
     }
 
 
-def render(text: str, values: dict[str, str]) -> str:
+def render(text: str, values: dict[str, str], only_present: bool = False) -> str:
+    """Fill each `gm:NAME` block. A missing marker is an error unless `only_present` is set,
+    which is how one set of values fills two pages that each hold some of the blocks."""
     for name, body in values.items():
         pat = re.compile(rf"(<!-- gm:{name}:start -->\n)(?:.*?\n)?(<!-- gm:{name}:end -->)", re.S)
         if not pat.search(text):
+            if only_present:
+                continue
             raise ValueError(f"marker gm:{name} missing")
 
         def put(m: re.Match[str], b: str = body) -> str:
@@ -411,19 +415,34 @@ def write_real(root: Path, check: bool = False) -> list[str]:
     return ["README.md"] if old != new else []
 
 
+def values_for(path: Path, root: Path, values: dict[str, str]) -> dict[str, str]:
+    """The blocks are written with links relative to the repo root. A page in docs/ needs them
+    relative to docs/."""
+    if path.parent == root:
+        return values
+    return {
+        k: v.replace("](results/", "](../results/").replace("](docs/", "](")
+        for k, v in values.items()
+    }
+
+
 def write(root: Path, check: bool = False) -> list[str]:
     final_path, dev_path = "results/final-seed2.json", "results/dev-seed1.json"
     if not (root / final_path).exists() or not (root / dev_path).exists():
         return []  # nothing to write before the final run
     final = json.loads((root / final_path).read_text())
     dev = json.loads((root / dev_path).read_text())
-    text = render((root / "README.md").read_text(), blocks(final, dev, final_path, dev_path))
-    if "<!-- gm:real:start -->" in text:
-        text = render(text, real_blocks(root))
+    values = blocks(final, dev, final_path, dev_path)
+    if "<!-- gm:real:start -->" in (root / "README.md").read_text():
+        values.update(real_blocks(root))
+    pages = {root / "README.md": (root / "README.md").read_text()}
+    for page_path in sorted((root / "docs").glob("*.md")):
+        if "<!-- gm:" in page_path.read_text():
+            pages[page_path] = page_path.read_text()
     targets = {
-        root / "README.md": text,
-        root / "docs" / "index.html": page(final, final_path),
+        p: render(t, values_for(p, root, values), only_present=True) for p, t in pages.items()
     }
+    targets[root / "docs" / "index.html"] = page(final, final_path)
     if (root / "results" / "redteam-seed1.json").exists():
         targets[root / "docs" / "redteam.md"] = redteam_page(root)
     stale = []

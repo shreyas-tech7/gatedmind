@@ -17,12 +17,13 @@ SECTIONS = [
     "## The problem",
     "## How it works",
     "## Results",
+    "## Outside check",
     "## Cost per task",
     "## Run it in 10 minutes",
     "## Limits",
-    "## Glossary",
     "## Related work",
     "## How this was built",
+    "## Part of the agent reliability stack",
 ]
 
 
@@ -34,13 +35,15 @@ def test_readme_parts_in_order():
     assert "```mermaid" in text and "badge.svg" in text
     assert "not a security product" in text and "not real sign-in" in text
     assert "docs/build/BUILD_PROMPT.md" in text and "not done yet" in text
+    assert len(text.splitlines()) <= 260, "the README stays short, detail goes to docs/"
+    assert text.rstrip().splitlines()[-1].startswith("More from the owner")
 
 
 def test_readme_numbers_match_results_files():
     """Broken case: someone types a number into the README by hand."""
     assert (ROOT / "results" / "final-seed2.json").exists(), "final run missing"
     assert write(ROOT, check=True) == []
-    text = (ROOT / "README.md").read_text()
+    text = (ROOT / "docs" / "results.md").read_text()
     assert "3/200 = 1.5%" in text
 
 
@@ -84,7 +87,7 @@ def test_ship_files():
         "docs/build/BUILD_PROMPT.md",
     ]:
         assert (ROOT / f).is_file(), f
-    assert "Copyright (c) 2026 Shreyas" in (ROOT / "LICENSE").read_text()
+    assert "Copyright (c) 2026" in (ROOT / "LICENSE").read_text()
 
 
 def test_social_preview_size():

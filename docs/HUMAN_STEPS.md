@@ -1,6 +1,6 @@
 # Human steps
 
-These are the steps only Shreyas can do, in order. The build ran with no GitHub CLI, no tag pushes and no way to create `main`.
+These are the steps only the owner can do, in order. The build ran with no GitHub CLI, no tag pushes and no way to create `main`.
 
 Release commit: `7cdf4ce32fc6bd2c445e98b3bc519f7c857ae7c1`
 

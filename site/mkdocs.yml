@@ -1,0 +1,72 @@
+site_name: gatedmind
+site_description: Which way of enforcing access rules leaks, counted with real models.
+site_url: https://shreyas-tech7.github.io/gatedmind/
+repo_url: https://github.com/shreyas-tech7/gatedmind
+docs_dir: ../docs
+site_dir: ../_site
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.sections
+    - content.code.copy
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Results: results.md
+  - Red team: redteam.md
+  - Demo: demo.md
+  - Reference architecture: architecture.md
+  - Design: DESIGN.md
+  - Write-up: writeup.md
+  - Reference:
+      - CLI: cli.md
+      - MCP tool scope: SCOPE.md
+      - Runbook: RUNBOOK.md
+      - Glossary: glossary.md
+# Pages link to ../results/*.json. The workflow copies those files in, and scripts/check_links.py
+# checks every link in the repo, so mkdocs does not need to.
+validation:
+  links:
+    not_found: ignore
+    unrecognized_links: ignore
+exclude_docs: |
+  build/
+  handoff/
+  index.html
+  topics.txt
+  social-preview.png
+  DEMO.md
+  DATA.md
+  ENVIRONMENT.md
+  GITHUB_ABOUT.md
+  HUMAN_STEPS.md
+  INTERVIEW_QA.md
+  PLAN.md
+  PROPOSALS.md
+  RELEASE_CHECK.md
+  SECURITY_CHECKS.md
+  WALKTHROUGH.md
+  ISSUES.md
+extra_javascript:
+  - assets/demo.js
+extra_css:
+  - assets/demo.css

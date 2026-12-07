@@ -41,3 +41,12 @@ Every action in every workflow is pinned by full SHA with the tag in a comment. 
 ## P04 replay reads one run and one target
 
 The collect job of run rt-2 failed because the attacker model gives different replies for the same prompt in the qwen job and the llama job (Ollama at temperature 0 is not exact across machines), and replay kept the last file loaded. Replay now reads only `results/record/<run id>` and, per target, only the files whose name starts with `rt-<target>-`. The results come from the recorded rt-2 files with no rerun.
+
+## Phase C choices
+
+- 2026-12-07 The mkdocs config sits in `site/`, not the root, to keep the root to the standard files. `docs_dir` points at `../docs`, and `exclude_docs` hides build notes and generated-only files. The Pages workflow copies `results/*.json` into `docs/results/` (ignored by git) so that links from the pages to result files work on the site. mkdocs link validation for missing targets is off because those files exist only after that copy, and `scripts/check_links.py` checks every link in the repo.
+- 2026-12-07 The README keeps the real-model tables, the redactor, injection and red team tables and the outside check. The build-seed tables, the scripted harness tables and the reading notes moved to the generated `docs/results.md`, written by `gatedmind readme` from the same results files. `render(..., only_present=True)` lets one set of blocks fill both pages.
+- 2026-12-07 No personal names in files: the LICENSE and `pyproject.toml` author say "the gatedmind authors". The owner may want a legal name in the LICENSE. This is a human step.
+- 2026-12-07 PyPI name `gatedmind` is free (HTTP 404 from the JSON API on 2026-12-07). `release.yml` publishes only when the repo variable `PUBLISH_PYPI` is `true`, through a `pypi` environment and trusted publishing.
+- 2026-12-07 The README recording is an animated SVG made by `scripts/make_demo_recording.py` (real commands, asciicast, svg-term-cli 2.1.1 through npx). The interactive demo reads `docs/assets/demo-data.json`, made by `scripts/make_demo_data.py` from the committed replay cache, build seed, with a stale check in `tests/test_ship.py`.
+- 2026-12-07 Five issues opened from `docs/PROPOSALS.md` (numbers 5 to 9). One is labeled `good first issue`.

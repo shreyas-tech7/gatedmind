@@ -21,3 +21,5 @@ node_modules/
 .hypothesis/
 .coverage
 mutants/
+_site/
+docs/results/

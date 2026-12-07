@@ -1,11 +1,11 @@
 [project]
 name = "gatedmind"
-version = "0.1.0rc1"
+version = "0.2.0"
 description = "Permission-aware RAG demo that measures leaks across four ways to enforce access rules."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-authors = [{ name = "Shreyas" }]
+authors = [{ name = "the gatedmind authors" }]
 dependencies = ["numpy>=1.26", "mcp==2.3.0"]
 
 [project.optional-dependencies]

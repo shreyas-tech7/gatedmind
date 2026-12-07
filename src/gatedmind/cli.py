@@ -313,7 +313,7 @@ def openfga_check(args: argparse.Namespace) -> int:
     return 1 if res["disagreements"] else 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="gatedmind", description="Permission-aware RAG leak benchmark."
     )
@@ -395,6 +395,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("tools-json", help="print the MCP tool list as JSON")
     r = sub.add_parser("readme", help="write README and docs/index.html from results/")
     r.add_argument("--check", action="store_true")
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = build_parser()
     args = ap.parse_args(argv)
 
     if args.cmd == "generate":

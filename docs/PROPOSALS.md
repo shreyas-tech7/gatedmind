@@ -1,9 +1,10 @@
 # Proposals
 
-Ideas that the brief does not ask for. Shreyas picks what gets built.
+Ideas that the briefs do not ask for. The owner picks what gets built. The first five are open as GitHub issues.
 
-- Stretch from the brief: an optional OpenFGA backend for the access rules, so the same tuples drive the SQL filter.
-- A per-access-set BM25 index, so pre-filtered search does not use word statistics from documents the asker cannot read.
-- A real-model record run on a free provider, to see how often a real model paraphrases a forbidden fact in mode 3.
-- Questions in looser words (written by people, not templates), to make accuracy a real test of retrieval.
-- An n-gram redactor for mode 3, to measure how much fuzzy matching closes the paraphrase gap and how much it over-blocks.
+1. **A frontier model through the record lane.** Add a provider mode to `gatedmind record` that reads a key from `.env`, so the same replay cache holds a model that is not a 3B open model. Needs a key, which only the owner can supply.
+2. **Deny lists and expiry in the access rules.** The generator only has allow lists. Add a deny rule and a time limit to `access.py`, the exporter in `openfga.py` and the questions, and keep the zero-disagreement check against OpenFGA.
+3. **A bigger and smarter red team.** Sixty goals per mode instead of fifteen, a second attacker family, and an attacker that sees what each earlier reply cited. Fifteen goals only bound a zero below 20%.
+4. **Judge forms that slip through.** The judge catches 52% of contrived forms. Add spelled-out numbers, spoken digits and European separators to `judge.py`, and extend the labeled pairs in `data/judge/`.
+5. **Incremental index updates.** A changed rule needs a full rebuild today. Update the grants for the affected chunks only, and test that the result equals a full rebuild.
+6. A Postgres row-level security backend next to SQLite, to show the same four modes on a production database.

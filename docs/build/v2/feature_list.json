@@ -43,7 +43,7 @@
       "twine check dist/*",
       "actionlint .github/workflows/*.yml"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S05",
@@ -66,7 +66,7 @@
       "mkdocs build --strict",
       "test -f docs/DESIGN.md -a -f RUNBOOK.md"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S07",
@@ -76,7 +76,7 @@
     "steps": [
       "wc -w docs/writeup.md"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S08",
@@ -87,7 +87,7 @@
       "ls scripts | grep -i demo",
       "grep -n 'demo' README.md"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S09",
@@ -99,7 +99,7 @@
       "wc -l README.md",
       "./init.sh"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S10",
@@ -109,7 +109,7 @@
     "steps": [
       "grep -n 'agent reliability stack' README.md"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "S11",
@@ -221,7 +221,7 @@
     "steps": [
       "test -f docs/architecture.md"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "P10",
@@ -231,7 +231,7 @@
     "steps": [
       "test -f docs/demo/index.html"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "P11",
