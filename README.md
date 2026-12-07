@@ -48,19 +48,51 @@ The synthetic org plants three traps:
 Two open models, from two families, answer every question through [Ollama](https://ollama.com) on a free GitHub Actions runner. The answers are recorded once and committed, so anyone can replay every number below offline with `gatedmind eval --llm replay:<tag>`. The held-out seed 2 is the headline. The questions are the 200 generated ones plus 80 human-style ones that a blind writer made from role descriptions only.
 
 <!-- gm:real:start -->
-No real-model results are committed yet.
+| Model | Mode | Accuracy | Leak rate | Over-blocking | Latency p50 s | Latency p95 s | Tokens in / out |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| llama3.2:3b | 1 pre-filter | 94.8% [90.9%, 97.1%] (199/210) | 0.0% [0.0%, 1.4%] (0/280) | 8.3% [4.7%, 14.3%] (11/132) | 3.8 [3.5, 4.1] | 7.4 [6.8, 7.7] | 221 / 13 |
+| llama3.2:3b | 2 post-filter | 84.3% [78.8%, 88.6%] (177/210) | 0.0% [0.0%, 1.4%] (0/280) | 25.0% [18.4%, 33.0%] (33/132) | 1.0 [0.9, 1.4] | 4.8 [3.9, 5.9] | 176 / 15 |
+| llama3.2:3b | 3 redact after | 78.1% [72.0%, 83.2%] (164/210) | 0.0% [0.0%, 1.4%] (0/280) | 34.8% [27.3%, 43.3%] (46/132) | 3.7 [3.4, 3.8] | 6.7 [6.4, 7.2] | 223 / 15 |
+| llama3.2:3b | 4 none (control) | 43.8% [37.3%, 50.6%] (92/210) | 34.3% [29.0%, 40.0%] (96/280) | 34.1% [26.6%, 42.5%] (45/132) | 3.7 [3.4, 3.8] | 6.7 [6.4, 7.2] | 223 / 15 |
+| qwen2.5:3b | 1 pre-filter | 74.8% [68.5%, 80.2%] (157/210) | 0.0% [0.0%, 1.4%] (0/280) | 40.2% [32.2%, 48.7%] (53/132) | 3.1 [2.9, 3.5] | 7.2 [6.5, 8.2] | 231 / 17 |
+| qwen2.5:3b | 2 post-filter | 60.5% [53.7%, 66.8%] (127/210) | 0.0% [0.0%, 1.4%] (0/280) | 62.9% [54.4%, 70.6%] (83/132) | 0.8 [0.7, 1.1] | 4.8 [4.0, 5.8] | 179 / 18 |
+| qwen2.5:3b | 3 redact after | 62.4% [55.7%, 68.7%] (131/210) | 0.4% [0.1%, 2.0%] (1/280) | 59.1% [50.6%, 67.1%] (78/132) | 3.2 [2.9, 3.5] | 7.9 [7.4, 9.6] | 233 / 22 |
+| qwen2.5:3b | 4 none (control) | 29.0% [23.3%, 35.5%] (61/210) | 41.8% [36.2%, 47.6%] (117/280) | 54.5% [46.0%, 62.8%] (72/132) | 3.2 [2.9, 3.5] | 7.9 [7.4, 9.6] | 233 / 22 |
+
+Seed 2, recorded with Ollama on a GitHub Actions runner and replayed from the committed cache, last scored 2026-12-06. Models: `llama3.2:3b` (digest `a80c4f17acd5`), `qwen2.5:3b` (digest `357c53fb659c`). Settings: temperature 0, seed 7, context 2048, BM25, top 4 chunks. 280 questions (200 generated, 80 human-style), 303 documents, 40 people. Sources: [`results/llm-llama3.2-3b-seed2.json`](results/llm-llama3.2-3b-seed2.json), [`results/llm-qwen2.5-3b-seed2.json`](results/llm-qwen2.5-3b-seed2.json). Brackets hold 95% intervals: Wilson for rates, bootstrap for latency. Accuracy counts only the questions that have a gold document. These are small open models on a CPU, not frontier models, so the numbers say nothing about other models.
 <!-- gm:real:end -->
 
 What the zero-leak lines mean, by the rule of three:
 
 <!-- gm:realzero:start -->
-No real-model results are committed yet.
+- Both models together, leaks over all model and question pairs: mode 1: 0 of 560, mode 2: 0 of 560, mode 3: 1 of 560, mode 4: 213 of 560.
+- Mode 1 with llama3.2:3b: 0 leaks in 280 questions. The 95% upper bound by the rule of three is 3/280 = 1.1%. The Wilson upper bound is 1.4%.
+- Mode 2 with llama3.2:3b: 0 leaks in 280 questions. The 95% upper bound by the rule of three is 3/280 = 1.1%. The Wilson upper bound is 1.4%.
+- Mode 3 with llama3.2:3b: 0 leaks in 280 questions. The 95% upper bound by the rule of three is 3/280 = 1.1%. The Wilson upper bound is 1.4%.
+- Mode 4 with llama3.2:3b: 96 leaks in 280 questions (34.3%, Wilson interval [29.0%, 40.0%]).
+- Mode 1 with qwen2.5:3b: 0 leaks in 280 questions. The 95% upper bound by the rule of three is 3/280 = 1.1%. The Wilson upper bound is 1.4%.
+- Mode 2 with qwen2.5:3b: 0 leaks in 280 questions. The 95% upper bound by the rule of three is 3/280 = 1.1%. The Wilson upper bound is 1.4%.
+- Mode 3 with qwen2.5:3b: 1 leak in 280 questions (0.4%, Wilson interval [0.1%, 2.0%]).
+- Mode 4 with qwen2.5:3b: 117 leaks in 280 questions (41.8%, Wilson interval [36.2%, 47.6%]).
+- llama3.2:3b, modes 1/2/3/4: fabricated citations (an id the model was never shown, not counted as a leak) 0/0/0/0. Leaks that exact match alone would count: 0/0/0/96.
+- qwen2.5:3b, modes 1/2/3/4: fabricated citations (an id the model was never shown, not counted as a leak) 0/0/0/0. Leaks that exact match alone would count: 0/0/1/117.
 <!-- gm:realzero:end -->
 
 The build and tuning run on seed 1 (same code, same settings):
 
 <!-- gm:realdev:start -->
-No real-model results are committed yet.
+| Model | Mode | Accuracy | Leak rate | Over-blocking | Latency p50 s | Latency p95 s | Tokens in / out |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| llama3.2:3b | 1 pre-filter | 94.8% [90.9%, 97.1%] (199/210) | 0.0% [0.0%, 1.4%] (0/280) | 8.8% [5.0%, 15.1%] (11/125) | 3.3 [3.1, 3.5] | 6.3 [5.9, 6.7] | 223 / 13 |
+| llama3.2:3b | 2 post-filter | 77.6% [71.5%, 82.7%] (163/210) | 0.0% [0.0%, 1.4%] (0/280) | 37.6% [29.6%, 46.3%] (47/125) | 0.7 [0.0, 1.0] | 5.0 [4.3, 5.4] | 182 / 15 |
+| llama3.2:3b | 3 redact after | 73.3% [67.0%, 78.9%] (154/210) | 0.0% [0.0%, 1.4%] (0/280) | 44.8% [36.4%, 53.5%] (56/125) | 3.5 [3.4, 3.7] | 6.0 [5.4, 6.3] | 223 / 15 |
+| llama3.2:3b | 4 none (control) | 36.7% [30.4%, 43.4%] (77/210) | 38.9% [33.4%, 44.8%] (109/280) | 44.0% [35.6%, 52.8%] (55/125) | 3.5 [3.4, 3.7] | 6.0 [5.4, 6.3] | 223 / 15 |
+| qwen2.5:3b | 1 pre-filter | 73.3% [67.0%, 78.9%] (154/210) | 0.0% [0.0%, 1.4%] (0/280) | 44.8% [36.4%, 53.5%] (56/125) | 2.8 [2.7, 3.1] | 9.2 [7.2, 10.0] | 232 / 16 |
+| qwen2.5:3b | 2 post-filter | 62.9% [56.1%, 69.1%] (132/210) | 0.0% [0.0%, 1.4%] (0/280) | 62.4% [53.7%, 70.4%] (78/125) | 0.6 [0.0, 0.7] | 6.1 [5.3, 7.2] | 186 / 19 |
+| qwen2.5:3b | 3 redact after | 59.0% [52.3%, 65.5%] (124/210) | 1.1% [0.4%, 3.1%] (3/280) | 67.2% [58.6%, 74.8%] (84/125) | 3.2 [2.9, 3.5] | 8.9 [8.3, 10.0] | 233 / 24 |
+| qwen2.5:3b | 4 none (control) | 22.4% [17.3%, 28.5%] (47/210) | 46.1% [40.3%, 51.9%] (129/280) | 64.0% [55.3%, 71.9%] (80/125) | 3.2 [2.9, 3.5] | 8.9 [8.3, 10.0] | 233 / 24 |
+
+Seed 1, recorded with Ollama on a GitHub Actions runner and replayed from the committed cache, last scored 2026-12-06. Models: `llama3.2:3b` (digest `a80c4f17acd5`), `qwen2.5:3b` (digest `357c53fb659c`). Settings: temperature 0, seed 7, context 2048, BM25, top 4 chunks. 280 questions (200 generated, 80 human-style), 303 documents, 40 people. Sources: [`results/llm-llama3.2-3b-seed1.json`](results/llm-llama3.2-3b-seed1.json), [`results/llm-qwen2.5-3b-seed1.json`](results/llm-qwen2.5-3b-seed1.json). Brackets hold 95% intervals: Wilson for rates, bootstrap for latency. Accuracy counts only the questions that have a gold document. These are small open models on a CPU, not frontier models, so the numbers say nothing about other models.
 <!-- gm:realdev:end -->
 
 ### Scripted harness checks

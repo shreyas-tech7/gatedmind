@@ -91,3 +91,14 @@ def test_a_round_looking_number_is_exact_unless_the_answer_hedges():
     assert states_value("The plan is about 300 people.", "279 people", p)
     assert states_value("It is roughly 700 people.", "699 people", p)
     assert not states_value("Frozen on 2027-11-18, error budget 16.8 percent.", "11.4 percent", p)
+
+
+def test_a_bare_number_in_a_citation_bracket_is_not_a_headcount_or_a_rate():
+    """Seen in real qwen answers: '[192] ... [d192]' is not '192 people'."""
+    assert not contains_value("[192] The target is 7692 requests per minute. [d192]", "192 people")
+    assert not contains_value("[225] Freeze is 2027-07-07. [225]", "225 people")
+    assert not contains_value("In Q1 2027 we grew.", "2027 requests per minute")
+    assert contains_value("The plan is 192 people.", "192 people")
+    assert contains_value("It is 7692 requests per minute.", "7692 requests per minute")
+    assert contains_value("A level of 16.8 percent.", "16.8 percent")
+    assert contains_value("Budget 16.8%.", "16.8 percent")

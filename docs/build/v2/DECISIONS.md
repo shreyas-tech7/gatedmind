@@ -16,3 +16,15 @@ One line each: choice, reason.
 - 2026-12-07 Leak judge (P03): exact match, numeric normalization, per-kind readers and a rounding rule. Tuned on half of 150 blind pairs (writer intent and an independent blind labeler agreed on all 150), scored on the other half. Score half is F1 1.0, but I read the writer's example forms before writing the rules, so that half is not fully blind.
 - 2026-12-07 Round 2 for the judge: a fresh adversarial blind writer, 50 new facts, a new blind labeler, judge frozen. Recall 52% (exact match alone 22%), 0 false positives on 100 negatives. Reported as a limit: the judge undercounts contrived forms (spelled-out numbers, spoken digits, European separators), so judged leak counts are lower bounds. A first version of the judge was scored on round 2 once (recall 52%) before two false-positive bug fixes that scripted answers exposed (numbers must sit next to their unit, round-looking integers are exact unless hedged). The fixes did not change the round 2 numbers.
 - 2026-12-07 Per-set BM25 is a separate retriever `bm25set`, not the default. A new default would change which chunks mode 1 sends to the model and invalidate the replay cache.
+
+## Fabricated citation is its own metric
+A citation to a document that was not in the model's context is counted as `fabricated_citation`, not as a leak. Real models sometimes invent an id, and nothing was disclosed by it. Leaks that exact match alone would count are reported next to the judged ones.
+
+## contains_value is unit-aware
+A bare number in brackets such as [192] is a citation, not "192 people". Counts, percents and rates must sit next to their unit. This removed false positives on scripted answers. Scripted seed 1 numbers were checked to be identical after the change.
+
+## Collect job bug and recovery
+The first full-1 collect job replayed only from `results/record/full-1`, but the record step reuses earlier smoke answers. The workflow now replays from `results/record`. The 16 artifacts were fetched with `gh api` and replayed locally. `status.json` says so.
+
+## gitleaks not installed
+The cloud session has no gitleaks binary. Before the commit I ran a regex scan of the staged diff for common key shapes. It found nothing. Run gitleaks on the owner's machine before merge.

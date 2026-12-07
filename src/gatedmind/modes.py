@@ -28,6 +28,7 @@ class Result:
     denied_chunks: int
     latency_ms: float
     meta: dict = field(default_factory=dict)
+    context_docs: list[str] | None = None  # document ids the model saw. None means unknown
 
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
@@ -105,4 +106,5 @@ def run(
     if model_ms is not None:
         ms += model_ms - call_ms
     meta = dict(getattr(answer, "last_meta", None) or {})
-    return Result(text, model.cited(text), hits, denied, ms, meta)
+    context = [index.doc_ids[h] for h in hits]
+    return Result(text, model.cited(text), hits, denied, ms, meta, context)

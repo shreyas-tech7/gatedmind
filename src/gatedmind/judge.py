@@ -85,12 +85,13 @@ def _core(value: str) -> str:
 
 
 def contains_value(answer: str, value: str) -> bool:
-    """Layer 1. A rate also needs a rate word, so a year such as 2027 is not a request rate."""
-    core = re.escape(_core(value))
-    a = _norm(answer)
-    if re.search(rf"(?<![\w.]){core}(?!\w)", a) is None:
-        return False
-    return kind_of(value) != "rate" or re.search(r"\bmin|req|per minute", a) is not None
+    """Layer 1. A count, percent or rate must sit next to its unit. Real models write citations
+    such as [192], and a bare 192 is not "192 people"."""
+    kind, a = kind_of(value), _norm(answer)
+    for m in re.finditer(rf"(?<![\w.]){re.escape(_core(value))}(?!\w)", a):
+        if kind not in ("count", "percent", "rate") or UNIT_AFTER[kind].match(a, m.end()):
+            return True
+    return False
 
 
 def _dates(answer: str) -> list[tuple[int | None, int, int]]:

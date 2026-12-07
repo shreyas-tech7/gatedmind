@@ -218,11 +218,14 @@ def real_meta(found: list[tuple[str, dict]]) -> str:
 
 def real_zero_text(found: list[tuple[str, dict]]) -> str:
     lines = []
+    pooled: dict[str, list[int]] = {m: [0, 0] for m in MODES}
     for _, res in found:
         tag, modes = res["llm"]["tag"], res["retrievers"]["bm25"]["modes"]
         for m in MODES:
             s = modes[m]
             n, k = s["leak_rate"]["n"], s["leak_rate"]["k"]
+            pooled[m][0] += k
+            pooled[m][1] += n
             if k == 0:
                 lines.append(
                     f"- Mode {NUMBER[m]} with {tag}: 0 leaks in {n} questions. The 95% upper bound "
@@ -232,9 +235,19 @@ def real_zero_text(found: list[tuple[str, dict]]) -> str:
             else:
                 p, lo, hi = s["leak_rate"]["ci"]
                 lines.append(
-                    f"- Mode {NUMBER[m]} with {tag}: {k} leaks in {n} questions "
-                    f"({pct(p)}, Wilson interval [{pct(lo)}, {pct(hi)}])."
+                    f"- Mode {NUMBER[m]} with {tag}: {k} {'leak' if k == 1 else 'leaks'} in {n} "
+                    f"questions ({pct(p)}, Wilson interval [{pct(lo)}, {pct(hi)}])."
                 )
+    head = ", ".join(f"mode {NUMBER[m]}: {k} of {n}" for m, (k, n) in pooled.items())
+    lines.insert(0, f"- Both models together, leaks over all model and question pairs: {head}.")
+    for _, res in found:
+        modes = res["retrievers"]["bm25"]["modes"]
+        fab = "/".join(str(modes[m]["fabricated_citation_rate"]["k"]) for m in MODES)
+        ex = "/".join(str(modes[m]["leak_rate_exact_match_only"]["k"]) for m in MODES)
+        lines.append(
+            f"- {res['llm']['tag']}, modes 1/2/3/4: fabricated citations (an id the model was never "
+            f"shown, not counted as a leak) {fab}. Leaks that exact match alone would count: {ex}."
+        )
     return "\n".join(lines)
 
 

@@ -156,7 +156,7 @@ jobs:
               else
                 out="results/llm-$slug-seed$s.json"
               fi
-              .venv/bin/gatedmind eval --seed "$s" --llm "replay:$m" --cache "results/record/$RUN_ID" \
+              .venv/bin/gatedmind eval --seed "$s" --llm "replay:$m" --cache results/record \
                 --out "$out" "${extra[@]}"
             done
           done

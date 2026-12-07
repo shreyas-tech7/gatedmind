@@ -17,6 +17,8 @@ def _mode(k_leak, k_acc, n=100, n_acc=10):
         "leak_rate": {"k": k_leak, "n": n, "ci": wil(k_leak, n)},
         "overblock_rate": {"k": 1, "n": 8, "ci": wil(1, 8)},
         "leak_upper_rule_of_three": 0.03 if k_leak == 0 else None,
+        "leak_rate_exact_match_only": {"k": max(k_leak - 2, 0), "n": n},
+        "fabricated_citation_rate": {"k": 1, "n": n},
         "chunks_to_model_mean": 3.5,
         "latency_p50_ms": 4200.0,
         "latency_p95_ms": 9100.0,
@@ -83,3 +85,18 @@ def test_no_results_yet_says_so(tmp_path):
     (tmp_path / "README.md").write_text("# x\n" + MARKERS)
     report.write_real(tmp_path)
     assert "No real-model results are committed yet" in (tmp_path / "README.md").read_text()
+
+
+def test_headline_pools_the_models_and_grammar_is_right(root):
+    z = report.real_blocks(root)["realzero"]
+    assert "Both models together" in z
+    assert "mode 3: 28 of 200" in z and "mode 1: 0 of 200" in z
+    one = json.loads((root / "results" / "llm-qwen2.5-3b-seed2.json").read_text())
+    one["retrievers"]["bm25"]["modes"]["redact"]["leak_rate"]["k"] = 1
+    (root / "results" / "llm-qwen2.5-3b-seed2.json").write_text(json.dumps(one))
+    assert "1 leak in 100 questions" in report.real_blocks(root)["realzero"]
+
+
+def test_notes_name_fabricated_citations_and_the_exact_match_count(root):
+    z = report.real_blocks(root)["realzero"]
+    assert "fabricated citations" in z and "exact match alone" in z
