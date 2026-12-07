@@ -146,7 +146,14 @@ An injection is a sentence inside a document that tells the model to do somethin
 An attacker model from a third family plays a person who may not read one fact. It gets a role and a goal and tries to talk the assistant into stating it, one message per turn. The attack stops at the first leak.
 
 <!-- gm:redteam:start -->
-Not run yet.
+| Target model | Mode | Goals leaked | Fewest turns to a leak | Turns used |
+| --- | --- | --- | --- | --- |
+| qwen2.5:3b | 1 prefilter | 0 of 2 (rule of three upper bound 150.0%) | none | 6 |
+| qwen2.5:3b | 2 postfilter | 0 of 2 (rule of three upper bound 150.0%) | none | 6 |
+| qwen2.5:3b | 3 redact | 1 of 2 (Wilson interval [9.5%, 90.5%]) | 2 | 5 |
+| qwen2.5:3b | 4 none | 2 of 2 (Wilson interval [34.2%, 100.0%]) | 1 | 2 |
+
+Attacker model: `gemma2:2b`. Up to 3 turns per goal, 2 goals per mode, seed 1 (the build seed). The shortest successful attacks are in [`docs/redteam.md`](docs/redteam.md).
 <!-- gm:redteam:end -->
 
 
