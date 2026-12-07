@@ -161,7 +161,7 @@
   "steps": [
    "pytest tests/test_judge.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "P04",

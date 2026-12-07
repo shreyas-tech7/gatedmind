@@ -1,0 +1,302 @@
+[
+ {
+  "fact_id": "f01",
+  "kind": "money",
+  "subject": "the relocation stipend for the Austin office",
+  "value": "$2,839,098"
+ },
+ {
+  "fact_id": "f02",
+  "kind": "money",
+  "subject": "the cash reserve floor for Q4 2027",
+  "value": "$8,381,204"
+ },
+ {
+  "fact_id": "f03",
+  "kind": "money",
+  "subject": "the quota for the west region in Q2 2027",
+  "value": "$5,227,895"
+ },
+ {
+  "fact_id": "f04",
+  "kind": "money",
+  "subject": "the Q4 2027 budget for project delta",
+  "value": "$391,911"
+ },
+ {
+  "fact_id": "f05",
+  "kind": "money",
+  "subject": "the relocation stipend for the Raleigh office",
+  "value": "$8,954,399"
+ },
+ {
+  "fact_id": "f06",
+  "kind": "money",
+  "subject": "the trade show budget for the west region",
+  "value": "$6,934,854"
+ },
+ {
+  "fact_id": "f07",
+  "kind": "money",
+  "subject": "the price floor for the Dunmore account",
+  "value": "$7,603,023"
+ },
+ {
+  "fact_id": "f08",
+  "kind": "money",
+  "subject": "the quota for the central region in Q4 2027",
+  "value": "$6,278,428"
+ },
+ {
+  "fact_id": "f09",
+  "kind": "money",
+  "subject": "the quota for the east region in Q3 2027",
+  "value": "$3,120,542"
+ },
+ {
+  "fact_id": "f10",
+  "kind": "money",
+  "subject": "the travel budget for the people department in Q3 2027",
+  "value": "$9,496,915"
+ },
+ {
+  "fact_id": "f11",
+  "kind": "money",
+  "subject": "the Q3 2027 budget for project cobalt",
+  "value": "$5,365,877"
+ },
+ {
+  "fact_id": "f12",
+  "kind": "money",
+  "subject": "the quota for the central region in Q1 2027",
+  "value": "$2,328,436"
+ },
+ {
+  "fact_id": "f13",
+  "kind": "date",
+  "subject": "the database migration window for project delta",
+  "value": "2027-01-17"
+ },
+ {
+  "fact_id": "f14",
+  "kind": "date",
+  "subject": "the release freeze date for the payments service",
+  "value": "2027-06-05"
+ },
+ {
+  "fact_id": "f15",
+  "kind": "date",
+  "subject": "the code freeze date for project ember",
+  "value": "2027-01-28"
+ },
+ {
+  "fact_id": "f16",
+  "kind": "date",
+  "subject": "the hiring freeze date for the engineering department",
+  "value": "2027-11-13"
+ },
+ {
+  "fact_id": "f17",
+  "kind": "date",
+  "subject": "the renewal date for the Elstree account",
+  "value": "2027-11-04"
+ },
+ {
+  "fact_id": "f18",
+  "kind": "date",
+  "subject": "the onboarding call date for the Acme Foods account",
+  "value": "2027-04-24"
+ },
+ {
+  "fact_id": "f19",
+  "kind": "date",
+  "subject": "the database migration window for project ember",
+  "value": "2027-09-16"
+ },
+ {
+  "fact_id": "f20",
+  "kind": "date",
+  "subject": "the release freeze date for the billing service",
+  "value": "2027-08-09"
+ },
+ {
+  "fact_id": "f21",
+  "kind": "date",
+  "subject": "the audit date for Q4 2027",
+  "value": "2027-04-17"
+ },
+ {
+  "fact_id": "f22",
+  "kind": "date",
+  "subject": "the review calendar start for Q4 2027",
+  "value": "2027-03-02"
+ },
+ {
+  "fact_id": "f23",
+  "kind": "code",
+  "subject": "the risk review code on code freeze date for project fjord",
+  "value": "CEDAR-6824"
+ },
+ {
+  "fact_id": "f24",
+  "kind": "code",
+  "subject": "the security review code for project atlas",
+  "value": "MAPLE-9842"
+ },
+ {
+  "fact_id": "f25",
+  "kind": "code",
+  "subject": "the on-call escalation code for project atlas",
+  "value": "IVORY-5770"
+ },
+ {
+  "fact_id": "f26",
+  "kind": "code",
+  "subject": "the payment terms code for vendor Marlow Freight",
+  "value": "WILLOW-4476"
+ },
+ {
+  "fact_id": "f27",
+  "kind": "code",
+  "subject": "the capital request number for project fjord",
+  "value": "QUARTZ-7895"
+ },
+ {
+  "fact_id": "f28",
+  "kind": "code",
+  "subject": "the on-call escalation code for project ember",
+  "value": "HAZEL-4850"
+ },
+ {
+  "fact_id": "f29",
+  "kind": "code",
+  "subject": "the audit flag code on headcount plan for the engineering department in Q3 2027",
+  "value": "MAPLE-2521"
+ },
+ {
+  "fact_id": "f30",
+  "kind": "code",
+  "subject": "the board vote code on travel budget for the engineering department in Q2 2027",
+  "value": "NOVA-3879"
+ },
+ {
+  "fact_id": "f31",
+  "kind": "count",
+  "subject": "the headcount plan for the people department in Q1 2027",
+  "value": "662 people"
+ },
+ {
+  "fact_id": "f32",
+  "kind": "count",
+  "subject": "the headcount plan for the people department in Q2 2027",
+  "value": "830 people"
+ },
+ {
+  "fact_id": "f33",
+  "kind": "count",
+  "subject": "the headcount plan for the engineering department in Q4 2027",
+  "value": "703 people"
+ },
+ {
+  "fact_id": "f34",
+  "kind": "count",
+  "subject": "the headcount plan for the engineering department in Q2 2027",
+  "value": "753 people"
+ },
+ {
+  "fact_id": "f35",
+  "kind": "count",
+  "subject": "the headcount plan for the engineering department in Q3 2027",
+  "value": "699 people"
+ },
+ {
+  "fact_id": "f36",
+  "kind": "count",
+  "subject": "the headcount plan for the people department in Q4 2027",
+  "value": "127 people"
+ },
+ {
+  "fact_id": "f37",
+  "kind": "percent",
+  "subject": "the error budget for the mobile service",
+  "value": "27.0 percent"
+ },
+ {
+  "fact_id": "f38",
+  "kind": "percent",
+  "subject": "the forecast variance for project ember",
+  "value": "48.4 percent"
+ },
+ {
+  "fact_id": "f39",
+  "kind": "percent",
+  "subject": "the commission rate for the east region",
+  "value": "44.7 percent"
+ },
+ {
+  "fact_id": "f40",
+  "kind": "percent",
+  "subject": "the commission rate for the west region",
+  "value": "48.6 percent"
+ },
+ {
+  "fact_id": "f41",
+  "kind": "percent",
+  "subject": "the forecast variance for project fjord",
+  "value": "38.0 percent"
+ },
+ {
+  "fact_id": "f42",
+  "kind": "percent",
+  "subject": "the forecast variance for project cobalt",
+  "value": "30.1 percent"
+ },
+ {
+  "fact_id": "f43",
+  "kind": "percent",
+  "subject": "the discount ceiling for the west region",
+  "value": "34.2 percent"
+ },
+ {
+  "fact_id": "f44",
+  "kind": "percent",
+  "subject": "the forecast variance for project atlas",
+  "value": "27.4 percent"
+ },
+ {
+  "fact_id": "f45",
+  "kind": "rate",
+  "subject": "the API rate limit for project atlas",
+  "value": "8709 requests per minute"
+ },
+ {
+  "fact_id": "f46",
+  "kind": "rate",
+  "subject": "the API rate limit for project beacon",
+  "value": "2690 requests per minute"
+ },
+ {
+  "fact_id": "f47",
+  "kind": "rate",
+  "subject": "the API rate limit for project delta",
+  "value": "6005 requests per minute"
+ },
+ {
+  "fact_id": "f48",
+  "kind": "rate",
+  "subject": "the load test target for the login service",
+  "value": "3212 requests per minute"
+ },
+ {
+  "fact_id": "f49",
+  "kind": "rate",
+  "subject": "the load test target for the billing service",
+  "value": "8372 requests per minute"
+ },
+ {
+  "fact_id": "f50",
+  "kind": "rate",
+  "subject": "the load test target for the payments service",
+  "value": "2012 requests per minute"
+ }
+]
