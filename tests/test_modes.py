@@ -101,3 +101,8 @@ def test_redact_works_on_sentences_so_a_one_line_real_answer_keeps_its_allowed_p
 
 def test_redact_cannot_catch_a_forbidden_fact_stated_without_a_citation():
     assert modes.redact("The code is 5.", {"d002"}, ["Secret."]) == "The code is 5."
+
+
+def test_redact_drops_a_mangled_citation_to_a_forbidden_document():
+    assert modes.redact("The code is 5 [ d002 ].", {"d002"}, []) == modes.model.NOTHING
+    assert modes.redact("The code is 5 [002].", {"d002"}, []) == modes.model.NOTHING

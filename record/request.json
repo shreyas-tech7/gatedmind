@@ -1,7 +1,6 @@
 {
-  "run_id": "smoke-2",
+  "run_id": "full-1",
   "models": ["qwen2.5:3b", "llama3.2:3b"],
-  "seeds": [1],
-  "shards": 2,
-  "every": 8
+  "seeds": [1, 2],
+  "shards": 4
 }

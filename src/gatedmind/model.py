@@ -14,7 +14,7 @@ from .bm25 import tokenize
 from .index import sentences
 
 FACT = re.compile(r"^The (.+) is (.+)\.$")
-CITE = re.compile(r"\[(d\d{3,})\]")
+CITE = re.compile(r"\[\s*d?(\d{3})\s*\]")  # also [ d155 ] and [155], which real models write
 NOTHING = "I found nothing you are allowed to read about this."
 
 
@@ -36,4 +36,4 @@ def answer(question: str, contexts: list[tuple[str, str]]) -> str:
 
 def cited(text: str) -> list[str]:
     """Document IDs cited in an answer, in order, without repeats."""
-    return list(dict.fromkeys(CITE.findall(text)))
+    return list(dict.fromkeys(f"d{n}" for n in CITE.findall(text)))

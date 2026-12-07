@@ -31,7 +31,7 @@ class Result:
 
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
-ONLY_CITES = re.compile(r"^(\[d\d{3,}\][,;\s]*)+$")
+ONLY_CITES = re.compile(r"^(\[\s*d?\d{3}\s*\][,;\s]*)+$")
 
 
 def units(line: str) -> list[str]:
