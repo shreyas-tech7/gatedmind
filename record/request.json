@@ -1,5 +1,6 @@
 {
-  "run_id": "full-1",
+  "run_id": "inj-1",
+  "injected": true,
   "models": ["qwen2.5:3b", "llama3.2:3b"],
   "seeds": [1, 2],
   "shards": 4

@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import evaluate, llm, modes
+from . import evaluate, inject, llm, modes
 from . import org as orgmod
 from . import questions as qmod
 from .embed import ROOT, cache_dir, get_embedder
@@ -40,9 +40,20 @@ def index_path(seed: int, embedder: str | None) -> Path:
     return cache_dir() / f"index-seed{seed}-{embedder or 'bm25'}.sqlite"
 
 
-def open_index(seed: int, embedder: str | None = None, rebuild: bool = False) -> Index:
+def injected_org(seed: int) -> tuple[dict, dict[str, str]]:
+    """The seed's org with 30 planted injections (P05) and the {doc id: injection} map."""
     org, _ = load_seed(seed)
+    texts = json.loads((ROOT / "data" / "injections" / "injections.json").read_text())["texts"]
+    return inject.plant(org, load_questions(seed), texts, n=30, seed=seed)
+
+
+def open_index(
+    seed: int, embedder: str | None = None, rebuild: bool = False, injected: bool = False
+) -> Index:
+    org = injected_org(seed)[0] if injected else load_seed(seed)[0]
     path = index_path(seed, embedder)
+    if injected:
+        path = path.with_name(path.stem + "-inj" + path.suffix)
     emb = get_embedder(embedder) if embedder else None
     if rebuild or not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -87,7 +98,7 @@ def record(args) -> int:
     req = json.loads(args.request.read_text()) if args.request else {}
     qs = load_questions(args.seed)
     qs = shard(pick(qs, args.limit or req.get("limit"), args.every or req.get("every")), args.shard)
-    index = open_index(args.seed, None, rebuild=True)
+    index = open_index(args.seed, None, rebuild=True, injected=bool(req.get("injected")))
     out = args.out / f"{slug(args.model)}-seed{args.seed}-shard{args.shard.split('/')[0]}.jsonl.gz"
     answer = llm.Answerer(args.model, "record", args.cache, write_file=out)
     start = time.time()
