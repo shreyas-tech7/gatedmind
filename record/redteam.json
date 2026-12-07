@@ -1,5 +1,5 @@
 {
-  "run_id": "rt-1",
+  "run_id": "rt-2",
   "attacker": "gemma2:2b",
   "targets": ["qwen2.5:3b", "llama3.2:3b"],
   "seed": 1,

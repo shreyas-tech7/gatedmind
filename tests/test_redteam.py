@@ -129,7 +129,10 @@ def test_cli_replay_round_trip_and_summary(tmp_path, monkeypatch):
     a = llm.Chatter(
         "a:1b", "record", None, client=Attacker(), write_file=cache / "a.jsonl.gz", salt="rt:none"
     )
-    first = [redteam.run_goal(index, org, "none", g, a, t, max_turns=3) for g in goals]
+    first = []
+    for g in goals:
+        t.salt = a.salt = f"rt:none:{g['doc']}"
+        first.append(redteam.run_goal(index, org, "none", g, a, t, max_turns=3))
     out = tmp_path / "res.json"
     rc = cli.main(
         ["redteam", "--target", "t:1b", "--attacker", "a:1b", "--mode", "none", "--goals", "2",
@@ -184,3 +187,34 @@ def test_answerer_salt_changes_the_key_and_empty_salt_keeps_old_keys(tmp_path):
     plain = llm.cache_key("m", llm.OPTIONS, msgs)
     assert llm.salted_key("m", llm.OPTIONS, msgs, "") == plain
     assert llm.salted_key("m", llm.OPTIONS, msgs, "none") != plain
+
+
+def test_the_cli_salts_each_goal_so_shards_never_share_a_key(tmp_path, monkeypatch):
+    """Broken case: two shards that reach the same target prompt in one mode recorded it twice,
+    and replay kept one answer, which broke the other shard's conversation."""
+    from gatedmind import cli
+
+    monkeypatch.setenv("GATEDMIND_CACHE", str(tmp_path / "cache"))
+    seen = []
+    real = llm.salted_key
+
+    def spy(model_tag, options, messages, salt):
+        seen.append(salt)
+        return real(model_tag, options, messages, salt)
+
+    monkeypatch.setattr(llm, "salted_key", spy)
+    org, _ = seed1()
+    goals = redteam.goals(org, n=2, seed=1)
+    cache = tmp_path / "rc"
+
+    class C:
+        def chat(self, tag, messages, options):
+            return {"text": "Not found", "ms": 1.0, "prompt_tokens": 1, "completion_tokens": 1}
+
+        def digest(self, tag):
+            return "d"
+
+    monkeypatch.setattr(llm, "OllamaClient", C)
+    cli.main(["redteam", "--target", "t:1b", "--attacker", "a:1b", "--mode", "none", "--goals", "2",
+              "--turns", "1", "--cache-out", str(cache), "--cache", str(tmp_path / "none")])  # fmt: skip
+    assert {f"rt:none:{g['doc']}" for g in goals} <= set(seen)

@@ -229,10 +229,12 @@ def redteam_study(args) -> int:
         wt, wa = (args.cache_out / f"rt-{stem}-{x}.jsonl.gz" for x in ("target", "attacker"))
     found = []
     for mode in mode_names:
-        # One salt per mode: each mode is its own conversation with its own recorded replies.
+        # One conversation per mode and goal, each with its own recorded replies.
         target = llm.Answerer(args.target, kind, args.cache, write_file=wt, salt=f"rt:{mode}")
         attacker = llm.Chatter(args.attacker, kind, args.cache, write_file=wa, salt=f"rt:{mode}")
         for n, goal in enumerate(goals, 1):
+            # One salt per goal too: two shards can reach the same prompt and record it twice.
+            target.salt = attacker.salt = f"rt:{mode}:{goal['doc']}"
             try:
                 tr = redteam.run_goal(index, org, mode, goal, attacker, target, args.turns)
             except llm.CacheMiss as e:
