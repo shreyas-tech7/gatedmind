@@ -84,6 +84,9 @@ class Index:
         self.chunk_ids = np.array([r[0] for r in rows], dtype=np.int64)
         self.row_of = {cid: i for i, cid in enumerate(self.chunk_ids.tolist())}
         self.doc_ids = [r[1] for r in rows]
+        self.resolver = (
+            None  # set to a function identity -> readable doc ids to bypass the SQL grants
+        )
         self.texts = [r[2] for r in rows]
         self.bm25 = BM25(self.texts)
         self._set_bm25: dict[bytes, BM25] = {}
@@ -109,8 +112,13 @@ class Index:
         return principals(self.people[identity])
 
     def allowed_rows(self, identity: str) -> np.ndarray:
-        """Rows of the chunks this identity may read, from the grants table in SQL."""
-        ps = sorted(self.principals(identity))
+        """Rows of the chunks this identity may read, from the grants table in SQL.
+
+        When `resolver` is set (an OpenFGA backend, P08), it names the readable documents instead."""
+        ps = sorted(self.principals(identity))  # an unknown identity raises KeyError either way
+        if self.resolver is not None:
+            ok = self.resolver(identity)
+            return np.array([i for i, d in enumerate(self.doc_ids) if d in ok], dtype=np.int64)
         q = "SELECT DISTINCT chunk_id FROM grants WHERE principal IN ({})".format(  # noqa: S608 (only ? placeholders)
             ",".join("?" * len(ps))
         )

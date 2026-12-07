@@ -84,3 +84,39 @@ def test_compare_counts_every_pair_and_names_each_disagreement():
     bad = openfga.compare(org, Agreeing(org, flip))
     [one] = bad["disagreements"]
     assert (one["person"], one["doc"]) == ("p001", "d001") and one["openfga"] != one["builtin"]
+
+
+def test_a_resolver_on_the_index_replaces_the_sql_grants(seed1_index):
+    """P08: with the same answers as the built-in rules the pipeline output does not change."""
+    from gatedmind import modes
+
+    org, qs = seed1()
+    people = {p["id"]: p for p in org["people"]}
+    docs = {d["id"]: d for d in org["docs"]}
+
+    def builtin(identity):
+        return {d for d, doc in docs.items() if can_read(people[identity], doc, org["folders"])}
+
+    q = qs[0]
+    before = [modes.run(seed1_index, q["asker"], q["text"], m) for m in modes.MODES]
+    seed1_index.resolver = builtin
+    try:
+        after = [modes.run(seed1_index, q["asker"], q["text"], m) for m in modes.MODES]
+        seed1_index.resolver = lambda identity: set()
+        none_allowed = modes.run(seed1_index, q["asker"], q["text"], "prefilter")
+    finally:
+        seed1_index.resolver = None
+    assert [(r.answer, r.context_rows) for r in before] == [
+        (r.answer, r.context_rows) for r in after
+    ]
+    assert none_allowed.context_rows == []
+
+
+def test_client_lists_the_documents_a_user_can_view():
+    class Fake(openfga.Client):
+        def _post(self, path, body):
+            assert path.endswith("/list-objects")
+            assert body["user"] == "user:p001" and body["relation"] == "can_view"
+            return {"objects": ["document:d001", "document:d007"]}
+
+    assert Fake().list_documents("p001") == {"d001", "d007"}

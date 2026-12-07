@@ -21,7 +21,7 @@
    "grep -n 'Outside check' README.md",
    "pytest tests/test_openfga.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "S03",
@@ -211,7 +211,7 @@
   "steps": [
    "pytest tests/test_openfga.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "P09",

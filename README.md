@@ -227,7 +227,7 @@ Every other number in this README comes from code in this repo. This one does no
 | 2 | v1.23.0 (go install of the module) | 12120 | 2653 | 0 |
 <!-- gm:outside:end -->
 
-The gap is zero on both seeds, so the two resolvers agree on every pair. The check has teeth: dropping one folder edge from the exported tuples gave 10 disagreements, and dropping one group membership gave 18. The workflow `OpenFGA check` reruns the comparison against a pinned server image on every change to the resolver or the export. The results above came from OpenFGA v1.23.0 built with `go install`, run on the build machine. The check proves that the rules mean the same thing in a second implementation. It does not prove that the rules are the right ones for a company.
+The gap is zero on both seeds, so the two resolvers agree on every pair. The check has teeth: dropping one folder edge from the exported tuples gave 10 disagreements, and dropping one group membership gave 18. The workflow `OpenFGA check` reruns the comparison against a pinned server image on every change to the resolver or the export. The results above came from OpenFGA v1.23.0 built with `go install`, run on the build machine. The check proves that the rules mean the same thing in a second implementation. It does not prove that the rules are the right ones for a company. To use OpenFGA as the decision maker, start a server and run `gatedmind ask --resolver openfga --as p013 "question"`. The retrieval filter then takes the list of readable documents from OpenFGA instead of the SQL grants.
 
 ## Cost per task
 

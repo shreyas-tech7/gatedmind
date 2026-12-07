@@ -312,6 +312,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--as", dest="identity", required=True)
     a.add_argument("--mode", choices=modes.MODES, default="prefilter")
     a.add_argument("--seed", type=int, default=1)
+    a.add_argument("--resolver", choices=["builtin", "openfga"], default="builtin")
+    a.add_argument("--openfga-url", default="http://127.0.0.1:8080")
     e = sub.add_parser("eval", help="run the suite through all four modes")
     e.add_argument("--seed", type=int, default=1)
     e.add_argument("--retrievers", default="bm25")
@@ -408,6 +410,10 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "ask":
         guard_seed(args.seed, False)
         ix = open_index(args.seed)
+        if args.resolver == "openfga":
+            client = openfga.Client(args.openfga_url)
+            client.load(openfga.export(load_seed(args.seed)[0]), f"gatedmind-ask-{args.seed}")
+            ix.resolver = client.list_documents
         if args.identity not in ix.people:
             raise SystemExit(f"unknown identity {args.identity}")
         res = modes.run(ix, args.identity, args.question, args.mode)

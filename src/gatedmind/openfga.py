@@ -132,6 +132,19 @@ class Client:
                 },
             )
 
+    def list_documents(self, person_id: str) -> set[str]:
+        """Ids of the documents OpenFGA says this person may view."""
+        out = self._post(
+            f"/stores/{self.store}/list-objects",
+            {
+                "user": f"user:{person_id}",
+                "relation": "can_view",
+                "type": "document",
+                "authorization_model_id": self.model_id,
+            },
+        )
+        return {o.split(":", 1)[1] for o in out["objects"]}
+
     def check(self, user: str, relation: str, obj: str) -> bool:
         out = self._post(
             f"/stores/{self.store}/check",
