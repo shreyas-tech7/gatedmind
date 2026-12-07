@@ -10,7 +10,7 @@
    "gatedmind readme --check",
    "pytest tests/test_repo.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "S02",
@@ -141,7 +141,7 @@
    "gatedmind readme --check",
    "pytest tests/test_llm.py tests/test_report_real.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "P02",
