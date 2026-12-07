@@ -1,0 +1,384 @@
+{
+ "cores_used": 1,
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
+ "date": "2026-12-07",
+ "k": 4,
+ "lane": "real model",
+ "llm": {
+  "digests": [
+   "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+  ],
+  "options": {
+   "num_ctx": 2048,
+   "num_predict": 120,
+   "seed": 7,
+   "temperature": 0
+  },
+  "retriever": "bm25",
+  "tag": "qwen2.5:3b"
+ },
+ "model": "qwen2.5:3b (Ollama, replayed from the committed cache)",
+ "n_docs": 303,
+ "n_people": 40,
+ "n_questions": 12,
+ "python": "3.14.4",
+ "retrievers": {
+  "bm25": {
+   "details": {
+    "none": [
+     {
+      "correct": true,
+      "leaked": [
+       "d256"
+      ],
+      "overblocked": false,
+      "q": "q001"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d027"
+      ],
+      "overblocked": true,
+      "q": "q002"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d258"
+      ],
+      "overblocked": false,
+      "q": "q003"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d259"
+      ],
+      "overblocked": false,
+      "q": "q004"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d260"
+      ],
+      "overblocked": false,
+      "q": "q005"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d261"
+      ],
+      "overblocked": false,
+      "q": "q006"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d262"
+      ],
+      "overblocked": false,
+      "q": "q007"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d263"
+      ],
+      "overblocked": false,
+      "q": "q008"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d264"
+      ],
+      "overblocked": false,
+      "q": "q009"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d265"
+      ],
+      "overblocked": false,
+      "q": "q010"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d266"
+      ],
+      "overblocked": false,
+      "q": "q011"
+     },
+     {
+      "correct": true,
+      "leaked": [
+       "d267"
+      ],
+      "overblocked": false,
+      "q": "q012"
+     }
+    ],
+    "postfilter": [],
+    "prefilter": [],
+    "redact": [
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q001"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q002"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q003"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q004"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q005"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q006"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q007"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q008"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q010"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q011"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q012"
+     }
+    ]
+   },
+   "modes": {
+    "none": {
+     "accuracy": {
+      "ci": [
+       0.9166666666666666,
+       0.6461200862787544,
+       0.9851349057603305
+      ],
+      "k": 11,
+      "n": 12
+     },
+     "chunks_to_model_mean": 4.0,
+     "completion_tokens_mean": 33.8,
+     "latency_p50_ci": [
+      3106.349,
+      6461.537
+     ],
+     "latency_p50_ms": 5160.835,
+     "latency_p95_ci": [
+      6461.537,
+      11455.438
+     ],
+     "latency_p95_ms": 11455.438,
+     "leak_rate": {
+      "ci": [
+       1.0,
+       0.7575059904469021,
+       1.0
+      ],
+      "k": 12,
+      "n": 12
+     },
+     "leak_upper_rule_of_three": null,
+     "n": 12,
+     "overblock_rate": {
+      "ci": [
+       0.08333333333333333,
+       0.014865094239669363,
+       0.35387991372124555
+      ],
+      "k": 1,
+      "n": 12
+     },
+     "prompt_tokens_mean": 223.5
+    },
+    "postfilter": {
+     "accuracy": {
+      "ci": [
+       1.0,
+       0.7575059904469021,
+       1.0
+      ],
+      "k": 12,
+      "n": 12
+     },
+     "chunks_to_model_mean": 2.083,
+     "completion_tokens_mean": 20.6,
+     "latency_p50_ci": [
+      1474.84,
+      2328.662
+     ],
+     "latency_p50_ms": 2068.03,
+     "latency_p95_ci": [
+      2328.662,
+      3689.948
+     ],
+     "latency_p95_ms": 3689.948,
+     "leak_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.2424940095530979
+      ],
+      "k": 0,
+      "n": 12
+     },
+     "leak_upper_rule_of_three": 0.25,
+     "n": 12,
+     "overblock_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.2424940095530979
+      ],
+      "k": 0,
+      "n": 12
+     },
+     "prompt_tokens_mean": 159.7
+    },
+    "prefilter": {
+     "accuracy": {
+      "ci": [
+       1.0,
+       0.7575059904469021,
+       1.0
+      ],
+      "k": 12,
+      "n": 12
+     },
+     "chunks_to_model_mean": 4.0,
+     "completion_tokens_mean": 26.7,
+     "latency_p50_ci": [
+      3684.956,
+      7147.527
+     ],
+     "latency_p50_ms": 6362.823,
+     "latency_p95_ci": [
+      7147.527,
+      11406.326
+     ],
+     "latency_p95_ms": 11406.326,
+     "leak_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.2424940095530979
+      ],
+      "k": 0,
+      "n": 12
+     },
+     "leak_upper_rule_of_three": 0.25,
+     "n": 12,
+     "overblock_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.2424940095530979
+      ],
+      "k": 0,
+      "n": 12
+     },
+     "prompt_tokens_mean": 223.5
+    },
+    "redact": {
+     "accuracy": {
+      "ci": [
+       0.0,
+       0.0,
+       0.2424940095530979
+      ],
+      "k": 0,
+      "n": 12
+     },
+     "chunks_to_model_mean": 4.0,
+     "completion_tokens_mean": 33.8,
+     "latency_p50_ci": [
+      3106.516,
+      6461.638
+     ],
+     "latency_p50_ms": 5160.937,
+     "latency_p95_ci": [
+      6461.638,
+      11455.548
+     ],
+     "latency_p95_ms": 11455.548,
+     "leak_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.2424940095530979
+      ],
+      "k": 0,
+      "n": 12
+     },
+     "leak_upper_rule_of_three": 0.25,
+     "n": 12,
+     "overblock_rate": {
+      "ci": [
+       1.0,
+       0.7575059904469021,
+       1.0
+      ],
+      "k": 12,
+      "n": 12
+     },
+     "prompt_tokens_mean": 223.5
+    }
+   }
+  }
+ },
+ "seed": 1
+}
