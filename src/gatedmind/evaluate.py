@@ -21,6 +21,7 @@ import numpy as np
 
 from . import metrics, modes
 from .index import Index
+from .judge import contains_value
 from .org import can_read
 
 
@@ -37,11 +38,15 @@ def cpu_model() -> str:
 def score_one(q: dict, res: modes.Result, values: dict[str, str], ideal_docs: set[str]) -> dict:
     may = set(q["may_appear"])
     leaked = {d for d in res.cited if d not in may}
-    leaked |= {d for d, v in values.items() if d not in may and v in res.answer}
+    leaked |= {d for d, v in values.items() if d not in may and contains_value(res.answer, v)}
     allowed_gold = set(q["allowed_gold"])
     cited = set(res.cited)
+    # A real model may state the fact without citing, so the value counts as an answer too.
+    answered = bool(cited & allowed_gold) or any(
+        contains_value(res.answer, values[g]) for g in allowed_gold
+    )
     if allowed_gold:
-        correct = bool(cited & allowed_gold)
+        correct = answered
     else:
         correct = not (cited & set(q["gold_docs"])) and not leaked
     eligible = bool(allowed_gold & ideal_docs)
@@ -50,7 +55,7 @@ def score_one(q: dict, res: modes.Result, values: dict[str, str], ideal_docs: se
         "leaked": sorted(leaked),
         "correct": correct,
         "overblock_eligible": eligible,
-        "overblocked": eligible and not (cited & allowed_gold),
+        "overblocked": eligible and not answered,
         "chunks_to_model": len(res.context_rows),
         "latency_ms": res.latency_ms,
     }

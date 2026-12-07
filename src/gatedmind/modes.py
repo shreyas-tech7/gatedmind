@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from . import model
@@ -35,14 +36,24 @@ def redact(answer: str, forbidden_docs: set[str], forbidden_text: list[str]) -> 
         ids = model.cited(line)
         if any(i in forbidden_docs for i in ids):
             continue
-        body = line.split("] ", 1)[1] if ids else line
+        body = model.CITE.sub("", line).strip() if ids else line
         if body in banned:
             continue
         keep.append(line)
     return "\n".join(keep) if keep else model.NOTHING
 
 
-def run(index: Index, identity: str, query: str, mode: str, k: int = 4, retriever="bm25") -> Result:
+def run(
+    index: Index,
+    identity: str,
+    query: str,
+    mode: str,
+    k: int = 4,
+    retriever="bm25",
+    answer: Callable[[str, list[tuple[str, str]]], str] = model.answer,
+) -> Result:
+    """`answer` is the scripted model by default. A real model sets `last_ms` on itself,
+    and that latency replaces the wall time of the call (so replay reports the recorded one)."""
     start = time.perf_counter()
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}")
@@ -62,10 +73,15 @@ def run(index: Index, identity: str, query: str, mode: str, k: int = 4, retrieve
         if mode == "postfilter":
             hits = [h for h in hits if h not in forbidden]
     ctx = [(index.doc_ids[h], index.texts[h]) for h in hits]
-    text = model.answer(query, ctx)
+    t_call = time.perf_counter()
+    text = answer(query, ctx)
+    call_ms = (time.perf_counter() - t_call) * 1000
+    model_ms = getattr(answer, "last_ms", None)
     if mode == "redact" and forbidden:
         text = redact(
             text, {index.doc_ids[h] for h in forbidden}, [index.texts[h] for h in forbidden]
         )
     ms = (time.perf_counter() - start) * 1000
+    if model_ms is not None:
+        ms += model_ms - call_ms
     return Result(text, model.cited(text), hits, denied, ms)

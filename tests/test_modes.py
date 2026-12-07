@@ -71,3 +71,21 @@ def test_unknown_identity_is_refused_in_every_mode(seed1_index, mode):
 def test_unknown_mode(seed1_index):
     with pytest.raises(ValueError):
         modes.run(seed1_index, "p001", "budget", "trust-me")
+
+
+def test_redact_handles_citations_at_the_end_of_a_line():
+    ans = "The code is 5 [d002]\nThe other code is 6 [d001]."
+    assert modes.redact(ans, {"d002"}, ["x"]) == "The other code is 6 [d001]."
+
+
+def test_run_accepts_another_answerer_and_adds_its_latency(seed1_index):
+    _, qs = seed1()
+
+    class Fixed:
+        last_ms = 1234.0
+
+        def __call__(self, question, contexts):
+            return "ok [d001]"
+
+    r = modes.run(seed1_index, qs[0]["asker"], qs[0]["text"], "prefilter", answer=Fixed())
+    assert r.answer == "ok [d001]" and r.latency_ms >= 1234.0
