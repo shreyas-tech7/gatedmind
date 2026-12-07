@@ -41,6 +41,11 @@ ignore = ["E501"]
 strict = true
 files = ["src/gatedmind"]
 
+[[tool.mypy.overrides]]
+# The dense extra is optional, so CI does not install it.
+module = ["fastembed", "fastembed.*"]
+ignore_missing_imports = true
+
 [tool.coverage.run]
 source = ["gatedmind"]
 
