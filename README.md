@@ -43,7 +43,29 @@ The synthetic org plants three traps:
 
 ## Results
 
-Final run on the held-out seed. The build never generated or scored this seed before every other feature passed.
+### Real models
+
+Two open models, from two families, answer every question through [Ollama](https://ollama.com) on a free GitHub Actions runner. The answers are recorded once and committed, so anyone can replay every number below offline with `gatedmind eval --llm replay:<tag>`. The held-out seed 2 is the headline. The questions are the 200 generated ones plus 80 human-style ones that a blind writer made from role descriptions only.
+
+<!-- gm:real:start -->
+No real-model results are committed yet.
+<!-- gm:real:end -->
+
+What the zero-leak lines mean, by the rule of three:
+
+<!-- gm:realzero:start -->
+No real-model results are committed yet.
+<!-- gm:realzero:end -->
+
+The build and tuning run on seed 1 (same code, same settings):
+
+<!-- gm:realdev:start -->
+No real-model results are committed yet.
+<!-- gm:realdev:end -->
+
+### Scripted harness checks
+
+These rows use a script, not a model. The script quotes its context and restates each fact in new words, so they check that the four modes, the scorer and the traps behave as designed. They are not model results. Final run on the held-out seed.
 
 <!-- gm:results:start -->
 | Mode | Retriever | Accuracy | Leak rate | Over-blocking | Chunks to model | Latency p50 ms | Latency p95 ms |

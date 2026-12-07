@@ -152,16 +152,118 @@ a {{ color: #6ea8ff; }}
 """
 
 
+# ---- real-model blocks (results/llm-<model>-seed<N>.json, written by `gatedmind eval --llm`) ----
+
+NO_REAL = "No real-model results are committed yet."
+
+
+def real_results(root: Path, seed: int) -> list[tuple[str, dict]]:
+    found = []
+    for p in sorted((root / "results").glob("llm-*-seed*.json")):
+        res = json.loads(p.read_text())
+        if res["seed"] == seed:
+            found.append((str(p.relative_to(root)), res))
+    return found
+
+
+def secs(v: float, ci: list[float]) -> str:
+    return f"{v / 1000:.1f} [{ci[0] / 1000:.1f}, {ci[1] / 1000:.1f}]"
+
+
+def real_table(found: list[tuple[str, dict]]) -> str:
+    head = (
+        "| Model | Mode | Accuracy | Leak rate | Over-blocking | Latency p50 s | Latency p95 s | "
+        "Tokens in / out |\n| --- | --- | --- | --- | --- | --- | --- | --- |"
+    )
+    rows = []
+    for _, res in found:
+        for m in MODES:
+            s = res["retrievers"]["bm25"]["modes"][m]
+            tokens = (
+                f"{s.get('prompt_tokens_mean', 0):.0f} / {s.get('completion_tokens_mean', 0):.0f}"
+            )
+            rows.append(
+                f"| {res['llm']['tag']} | {LABEL[m]} | {rate(s['accuracy'])} | "
+                f"{rate(s['leak_rate'])} | {rate(s['overblock_rate'])} | "
+                f"{secs(s['latency_p50_ms'], s['latency_p50_ci'])} | "
+                f"{secs(s['latency_p95_ms'], s['latency_p95_ci'])} | {tokens} |"
+            )
+    return "\n".join([head, *rows])
+
+
+def real_meta(found: list[tuple[str, dict]]) -> str:
+    first = found[0][1]
+    o, q = first["llm"]["options"], first["llm"].get("questions", {})
+    models = ", ".join(
+        f"`{r['llm']['tag']}` (digest `{(r['llm']['digests'] or ['unknown'])[0].split(':')[-1][:12]}`)"
+        for _, r in found
+    )
+    sources = ", ".join(f"[`{p}`]({p})" for p, _ in found)
+    return (
+        f"Seed {first['seed']}, recorded with Ollama on a GitHub Actions runner and replayed from the "
+        f"committed cache, last scored {first['date']}. Models: {models}. Settings: temperature "
+        f"{o['temperature']}, seed {o['seed']}, context {o['num_ctx']}, BM25, top {first['k']} chunks. "
+        f"{first['n_questions']} questions ({q.get('generated', '?')} generated, {q.get('human', '?')} "
+        f"human-style), {first['n_docs']} documents, {first['n_people']} people. Sources: {sources}. "
+        "Brackets hold 95% intervals: Wilson for rates, bootstrap for latency. Accuracy counts only "
+        "the questions that have a gold document. These are small open models on a CPU, not frontier "
+        "models, so the numbers say nothing about other models."
+    )
+
+
+def real_zero_text(found: list[tuple[str, dict]]) -> str:
+    lines = []
+    for _, res in found:
+        tag, modes = res["llm"]["tag"], res["retrievers"]["bm25"]["modes"]
+        for m in MODES:
+            s = modes[m]
+            n, k = s["leak_rate"]["n"], s["leak_rate"]["k"]
+            if k == 0:
+                lines.append(
+                    f"- Mode {NUMBER[m]} with {tag}: 0 leaks in {n} questions. The 95% upper bound "
+                    f"by the rule of three is 3/{n} = {pct(s['leak_upper_rule_of_three'])}. The "
+                    f"Wilson upper bound is {pct(s['leak_rate']['ci'][2])}."
+                )
+            else:
+                p, lo, hi = s["leak_rate"]["ci"]
+                lines.append(
+                    f"- Mode {NUMBER[m]} with {tag}: {k} leaks in {n} questions "
+                    f"({pct(p)}, Wilson interval [{pct(lo)}, {pct(hi)}])."
+                )
+    return "\n".join(lines)
+
+
+def real_blocks(root: Path) -> dict[str, str]:
+    final, dev = real_results(root, 2), real_results(root, 1)
+    if not final:
+        return {"real": NO_REAL, "realdev": NO_REAL, "realzero": NO_REAL}
+    return {
+        "real": real_table(final) + "\n\n" + real_meta(final),
+        "realdev": (real_table(dev) + "\n\n" + real_meta(dev)) if dev else NO_REAL,
+        "realzero": real_zero_text(final),
+    }
+
+
+def write_real(root: Path, check: bool = False) -> list[str]:
+    path = root / "README.md"
+    old = path.read_text()
+    new = render(old, real_blocks(root))
+    if old != new and not check:
+        path.write_text(new)
+    return ["README.md"] if old != new else []
+
+
 def write(root: Path, check: bool = False) -> list[str]:
     final_path, dev_path = "results/final-seed2.json", "results/dev-seed1.json"
     if not (root / final_path).exists() or not (root / dev_path).exists():
         return []  # nothing to write before the final run
     final = json.loads((root / final_path).read_text())
     dev = json.loads((root / dev_path).read_text())
+    text = render((root / "README.md").read_text(), blocks(final, dev, final_path, dev_path))
+    if "<!-- gm:real:start -->" in text:
+        text = render(text, real_blocks(root))
     targets = {
-        root / "README.md": render(
-            (root / "README.md").read_text(), blocks(final, dev, final_path, dev_path)
-        ),
+        root / "README.md": text,
         root / "docs" / "index.html": page(final, final_path),
     }
     stale = []

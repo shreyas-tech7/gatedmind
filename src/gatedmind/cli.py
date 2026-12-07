@@ -114,7 +114,14 @@ def eval_llm(args) -> int:
     qs = pick(qs, args.limit, args.every)
     answer = llm.Answerer(tag, "replay", args.cache)
     digests = sorted({r["digest"] for r in answer.rows.values() if r["model"] == tag})
-    info = {"tag": tag, "digests": digests, "options": answer.options, "retriever": "bm25"}
+    human = sum(q["category"].startswith("human") for q in qs)
+    info = {
+        "tag": tag,
+        "digests": digests,
+        "options": answer.options,
+        "retriever": "bm25",
+        "questions": {"generated": len(qs) - human, "human": human},
+    }
     index = open_index(args.seed, None, rebuild=True)
     try:
         result = evaluate.run_all(org, qs, {"bm25": index}, answer=answer, llm=info)
