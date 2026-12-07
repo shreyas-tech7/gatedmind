@@ -181,7 +181,7 @@
   "steps": [
    "pytest tests/test_injection.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "P06",
