@@ -1,6 +1,7 @@
 """Write docs/cli.md from the argparse help of every gatedmind command. `--check` fails if stale."""
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -38,6 +39,16 @@ def render() -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def shape(text: str) -> dict[str, set[str]]:
+    """Command names and their option flags. argparse wraps and words its help differently
+    between Python versions, so the check compares this and not the raw text."""
+    out: dict[str, set[str]] = {}
+    for block in re.split(r"^## ", text, flags=re.M)[1:]:
+        name = block.splitlines()[0]
+        out[name] = set(re.findall(r"--[a-z][a-z0-9-]*", block))
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -45,7 +56,7 @@ def main() -> int:
     new = render()
     old = OUT.read_text() if OUT.exists() else ""
     if args.check:
-        if old != new:
+        if shape(old) != shape(new):
             print("docs/cli.md is out of date: run scripts/make_cli_reference.py")
             return 1
         return 0
