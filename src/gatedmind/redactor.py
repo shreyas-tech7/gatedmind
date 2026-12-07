@@ -34,7 +34,7 @@ def units(line: str) -> list[str]:
     for u in SENTENCE_END.split(line):
         if out and ONLY_CITES.match(u):
             out[-1] += " " + u
-        elif u:
+        elif u.strip():
             out.append(u)
     return out
 

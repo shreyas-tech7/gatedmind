@@ -16,7 +16,8 @@ def wilson(k: int, n: int) -> tuple[float, float, float]:
     d = 1 + Z * Z / n
     c = (p + Z * Z / (2 * n)) / d
     h = Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / d
-    return (p, max(0.0, c - h), min(1.0, c + h))
+    # Rounding can leave the estimate a hair outside its own interval (1.0 against 0.9999999999999999).
+    return (p, max(0.0, min(c - h, p)), min(1.0, max(c + h, p)))
 
 
 def rule_of_three(n: int) -> float:
