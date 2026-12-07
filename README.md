@@ -216,6 +216,19 @@ Seed 1, run on 2026-11-20 with the scripted fake model (gatedmind.model), no rea
 
 A static page with the same table opens from disk: [docs/index.html](docs/index.html).
 
+## Outside check
+
+Every other number in this README comes from code in this repo. This one does not. [OpenFGA](https://openfga.dev) is an open source authorization server used in production. The synthetic org is exported to an OpenFGA model (people, groups for each department, role and project, folders and documents) and OpenFGA is asked whether each person may read each document. Its answers are compared with the built-in resolver `org.can_read`, which every leak count depends on as ground truth. A document with no rules of its own points at its folder, so OpenFGA also does the folder inheritance step.
+
+<!-- gm:outside:start -->
+| Seed | OpenFGA server | Person and document pairs | Allowed pairs | Disagreements |
+| --- | --- | --- | --- | --- |
+| 1 | v1.23.0 (go install of the module) | 12120 | 2980 | 0 |
+| 2 | v1.23.0 (go install of the module) | 12120 | 2653 | 0 |
+<!-- gm:outside:end -->
+
+The gap is zero on both seeds, so the two resolvers agree on every pair. The check has teeth: dropping one folder edge from the exported tuples gave 10 disagreements, and dropping one group membership gave 18. The workflow `OpenFGA check` reruns the comparison against a pinned server image on every change to the resolver or the export. The results above came from OpenFGA v1.23.0 built with `go install`, run on the build machine. The check proves that the rules mean the same thing in a second implementation. It does not prove that the rules are the right ones for a company.
+
 ## Cost per task
 
 <!-- gm:cost:start -->

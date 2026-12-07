@@ -28,3 +28,9 @@ The first full-1 collect job replayed only from `results/record/full-1`, but the
 
 ## gitleaks lives in ~/go/bin
 The binary is at `~/go/bin/gitleaks` and is not on PATH, so the first scan before the phase A commit used a regex instead. Later commits run `~/go/bin/gitleaks git --pre-commit --redact --staged`. The phase A history was scanned again with `gitleaks git` before the PR was marked ready.
+
+## S02 and P08 OpenFGA
+The outside check is OpenFGA, not a second copy of my own rules. The export keeps the folder inheritance in the OpenFGA model (a document with no rules gets a `parent` edge, folders hold the rules), so the server does that step. Both seeds agree on all 12,120 pairs. The check was mutation-tested: one dropped folder edge gave 10 disagreements and one dropped membership gave 18. The committed results come from OpenFGA v1.23.0 built with `go install` on the build machine, the workflow `OpenFGA check` uses the v1.23.0 container image pinned by digest (read from the Docker Hub registry API, tag v1.23.0).
+
+## P04 red team: salted keys, seed 1, third family
+The attacker is `gemma2:2b`, a third family next to qwen and llama. The first smoke run failed at replay: Ollama at temperature 0 answered the same attacker prompt differently in two jobs, and a shared cache key kept only one reply. Keys are now salted per mode (`rt:<mode>`), so each mode is its own recorded conversation. The red team runs on seed 1 only because it tunes nothing and has no held-out step.

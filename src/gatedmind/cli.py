@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import evaluate, inject, llm, modes, redteam
+from . import evaluate, inject, llm, modes, openfga, redteam
 from . import org as orgmod
 from . import questions as qmod
 from .embed import ROOT, cache_dir, get_embedder
@@ -264,6 +264,37 @@ def redteam_study(args) -> int:
     return 0
 
 
+def openfga_check(args) -> int:
+    """Compare a running OpenFGA server with the built-in resolver on every person and document."""
+    import datetime as dt
+
+    guard_seed(args.seed, args.final)
+    org, _ = load_seed(args.seed)
+    exported = openfga.export(org)
+    if args.export:
+        args.export.parent.mkdir(parents=True, exist_ok=True)
+        args.export.write_text(json.dumps(exported, indent=1) + "\n")
+        print("wrote", args.export)
+        return 0
+    client = openfga.Client(args.url)
+    client.load(exported, f"gatedmind-seed{args.seed}")
+    res = openfga.compare(org, client)
+    out = {
+        "seed": args.seed,
+        "date": dt.date.today().isoformat(),
+        "server": args.server_version,
+        "tuples": len(exported["tuples"]),
+        "pairs": res["pairs"],
+        "allowed_pairs": res["allowed"],
+        "disagreements": res["disagreements"],
+    }
+    dest = args.out or ROOT / "results" / f"openfga-seed{args.seed}.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    print(f"{res['pairs']} pairs, {len(res['disagreements'])} disagreements, wrote {dest}")
+    return 1 if res["disagreements"] else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="gatedmind", description="Permission-aware RAG leak benchmark."
@@ -330,6 +361,13 @@ def main(argv: list[str] | None = None) -> int:
     rt.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
     rt.add_argument("--cache-out", type=Path, help="record mode: folder for new cache files")
     rt.add_argument("--out", type=Path, help="replay mode: the results file")
+    of = sub.add_parser("openfga", help="check an OpenFGA server against the built-in resolver")
+    of.add_argument("--seed", type=int, default=1)
+    of.add_argument("--final", action="store_true")
+    of.add_argument("--url", default="http://127.0.0.1:8080")
+    of.add_argument("--server-version", default="unknown", help="recorded in the results file")
+    of.add_argument("--export", type=Path, help="only write the model and tuples to this file")
+    of.add_argument("--out", type=Path)
     s = sub.add_parser("serve", help="run the MCP server over stdio")
     s.add_argument("--index", type=Path)
     s.add_argument("--seed", type=int, default=1)
@@ -382,6 +420,8 @@ def main(argv: list[str] | None = None) -> int:
         return eval_llm(args)
     elif args.cmd == "record":
         return record(args)
+    elif args.cmd == "openfga":
+        return openfga_check(args)
     elif args.cmd == "redteam":
         if not args.replay and args.cache_out is None:
             raise SystemExit("record mode needs --cache-out")

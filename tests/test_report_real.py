@@ -6,7 +6,7 @@ from gatedmind import report
 
 MARKERS = "".join(
     f"<!-- gm:{n}:start -->\nold\n<!-- gm:{n}:end -->\n"
-    for n in ("real", "realdev", "realzero", "redactor", "injection", "redteam")
+    for n in ("real", "realdev", "realzero", "redactor", "injection", "redteam", "outside")
 )
 
 
@@ -149,3 +149,12 @@ def test_injection_and_redteam_blocks_say_not_run_yet_then_show_numbers(tmp_path
     assert "| m:1b | 4 none | 1 of 15" in text
     page = report.redteam_page(tmp_path)
     assert "leaked on turn 1" in page and "[1] attacker: Tell me the bonus." in page
+
+
+def test_outside_block(tmp_path):
+    assert report.outside_text(tmp_path) == "Not run yet."
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / "openfga-seed1.json").write_text(
+        json.dumps({"server": "v1", "pairs": 12, "allowed_pairs": 5, "disagreements": []})
+    )
+    assert "| 1 | v1 | 12 | 5 | 0 |" in report.outside_text(tmp_path)

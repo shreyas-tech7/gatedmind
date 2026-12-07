@@ -300,6 +300,25 @@ def injection_text(root: Path) -> str:
     return "\n".join(rows) if found else "Not run yet."
 
 
+def outside_text(root: Path) -> str:
+    """The OpenFGA check: its answers against the built-in resolver, from `results/openfga-seed*.json`."""
+    rows = [
+        "| Seed | OpenFGA server | Person and document pairs | Allowed pairs | Disagreements |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    found = False
+    for seed in (1, 2):
+        path = root / "results" / f"openfga-seed{seed}.json"
+        if not path.exists():
+            continue
+        found = True
+        r = json.loads(path.read_text())
+        rows.append(
+            f"| {seed} | {r['server']} | {r['pairs']} | {r['allowed_pairs']} | {len(r['disagreements'])} |"
+        )
+    return "\n".join(rows) if found else "Not run yet."
+
+
 def redteam_text(root: Path) -> str:
     """Red team leaks per mode, from `results/redteam-seed1.json`."""
     path = root / "results" / "redteam-seed1.json"
@@ -368,6 +387,7 @@ def real_blocks(root: Path) -> dict[str, str]:
     return {
         "redactor": redactor_text(root),
         "injection": injection_text(root),
+        "outside": outside_text(root),
         "redteam": redteam_text(root),
         "real": real_table(final) + "\n\n" + real_meta(final),
         "realdev": (real_table(dev) + "\n\n" + real_meta(dev)) if dev else NO_REAL,
