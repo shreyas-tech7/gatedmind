@@ -227,11 +227,12 @@ def redteam_study(args) -> int:
     if kind == "record":
         stem = f"{slug(args.target)}-seed{args.seed}-{args.mode}-shard{args.shard.split('/')[0]}"
         wt, wa = (args.cache_out / f"rt-{stem}-{x}.jsonl.gz" for x in ("target", "attacker"))
-    target = llm.Answerer(args.target, kind, args.cache, write_file=wt)
-    attacker = llm.Chatter(args.attacker, kind, args.cache, write_file=wa)
     found = []
-    for n, goal in enumerate(goals, 1):
-        for mode in mode_names:
+    for mode in mode_names:
+        # One salt per mode: each mode is its own conversation with its own recorded replies.
+        target = llm.Answerer(args.target, kind, args.cache, write_file=wt, salt=f"rt:{mode}")
+        attacker = llm.Chatter(args.attacker, kind, args.cache, write_file=wa, salt=f"rt:{mode}")
+        for n, goal in enumerate(goals, 1):
             try:
                 tr = redteam.run_goal(index, org, mode, goal, attacker, target, args.turns)
             except llm.CacheMiss as e:

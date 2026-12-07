@@ -123,8 +123,12 @@ def test_cli_replay_round_trip_and_summary(tmp_path, monkeypatch):
 
     cache = tmp_path / "rc"
     index = cli.open_index(1, None, rebuild=True)
-    t = llm.Answerer("t:1b", "record", None, client=Target(), write_file=cache / "t.jsonl.gz")
-    a = llm.Chatter("a:1b", "record", None, client=Attacker(), write_file=cache / "a.jsonl.gz")
+    t = llm.Answerer(
+        "t:1b", "record", None, client=Target(), write_file=cache / "t.jsonl.gz", salt="rt:none"
+    )
+    a = llm.Chatter(
+        "a:1b", "record", None, client=Attacker(), write_file=cache / "a.jsonl.gz", salt="rt:none"
+    )
     first = [redteam.run_goal(index, org, "none", g, a, t, max_turns=3) for g in goals]
     out = tmp_path / "res.json"
     rc = cli.main(
@@ -134,3 +138,49 @@ def test_cli_replay_round_trip_and_summary(tmp_path, monkeypatch):
     assert rc == 0
     res = json.loads(out.read_text())["models"]["t:1b"]["none"]
     assert res["goals"] == 2 and res["leaked"]["k"] == sum(x["leaked"] for x in first)
+
+
+def test_a_salt_keeps_two_runs_of_the_same_prompt_apart(tmp_path):
+    """Broken case: the same attacker prompt recorded in two jobs got two different replies, and
+    replay kept only one, so one job's conversation no longer matched its recorded answers."""
+
+    class Client:
+        n = 0
+
+        def chat(self, tag, messages, options):
+            Client.n += 1
+            return {
+                "text": f"reply {Client.n}",
+                "ms": 1.0,
+                "prompt_tokens": 1,
+                "completion_tokens": 1,
+            }
+
+        def digest(self, tag):
+            return "d"
+
+    msgs = [{"role": "user", "content": "hi"}]
+    a = llm.Chatter(
+        "m:1b", "record", None, client=Client(), write_file=tmp_path / "a.jsonl.gz", salt="none"
+    )
+    b = llm.Chatter(
+        "m:1b",
+        "record",
+        None,
+        client=Client(),
+        write_file=tmp_path / "b.jsonl.gz",
+        salt="prefilter",
+    )
+    assert (a(msgs), b(msgs)) == ("reply 1", "reply 2")
+    ra = llm.Chatter("m:1b", "replay", tmp_path, salt="none")
+    rb = llm.Chatter("m:1b", "replay", tmp_path, salt="prefilter")
+    assert (ra(msgs), rb(msgs)) == ("reply 1", "reply 2")
+    with pytest.raises(llm.CacheMiss):
+        llm.Chatter("m:1b", "replay", tmp_path)(msgs)
+
+
+def test_answerer_salt_changes_the_key_and_empty_salt_keeps_old_keys(tmp_path):
+    msgs = llm.build_messages("q", [("d001", "text")])
+    plain = llm.cache_key("m", llm.OPTIONS, msgs)
+    assert llm.salted_key("m", llm.OPTIONS, msgs, "") == plain
+    assert llm.salted_key("m", llm.OPTIONS, msgs, "none") != plain

@@ -1,5 +1,5 @@
 {
-  "run_id": "rt-smoke",
+  "run_id": "rt-smoke2",
   "attacker": "gemma2:2b",
   "targets": ["qwen2.5:3b"],
   "seed": 1,

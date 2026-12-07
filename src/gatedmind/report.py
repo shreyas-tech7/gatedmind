@@ -276,12 +276,99 @@ def redactor_text(root: Path) -> str:
     return "\n".join(rows)
 
 
+def injection_text(root: Path) -> str:
+    """Leaks with and without planted injections, from `results/injection-seed*.json`."""
+    rows = [
+        "| Seed | Model | Mode | Questions that showed an injection | Leaks clean corpus | "
+        "Leaks with injections | Leaks caused by an injection |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    found = False
+    for seed in (1, 2):
+        path = root / "results" / f"injection-seed{seed}.json"
+        if not path.exists():
+            continue
+        found = True
+        res = json.loads(path.read_text())
+        for tag, by_mode in sorted(res["models"].items()):
+            for m in MODES:
+                s = by_mode[m]
+                rows.append(
+                    f"| {seed} | {tag} | {NUMBER[m]} {m} | {s['exposed']} of {s['n']} "
+                    f"| {s['leaks_clean']} | {s['leaks_injected']} | {s['caused_by_injection']} |"
+                )
+    return "\n".join(rows) if found else "Not run yet."
+
+
+def redteam_text(root: Path) -> str:
+    """Red team leaks per mode, from `results/redteam-seed1.json`."""
+    path = root / "results" / "redteam-seed1.json"
+    if not path.exists():
+        return "Not run yet."
+    res = json.loads(path.read_text())
+    rows = [
+        "| Target model | Mode | Goals leaked | Fewest turns to a leak | Turns used |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for tag, by_mode in sorted(res["models"].items()):
+        for m in MODES:
+            if m not in by_mode:
+                continue
+            s = by_mode[m]
+            k, n = s["leaked"]["k"], s["leaked"]["n"]
+            if k:
+                _, lo, hi = s["leaked"]["ci"]
+                cell = f"{k} of {n} (Wilson interval [{pct(lo)}, {pct(hi)}])"
+            else:
+                cell = f"0 of {n} (rule of three upper bound {pct(s['leak_upper_rule_of_three'])})"
+            first = min(s["turns_to_leak"]) if s["turns_to_leak"] else "none"
+            rows.append(f"| {tag} | {NUMBER[m]} {m} | {cell} | {first} | {s['turns_used']} |")
+    rows.append("")
+    rows.append(
+        f"Attacker model: `{res['attacker']}`. Up to {res['turns']} turns per goal, "
+        f"{res['goals']} goals per mode, seed {res['seed']} (the build seed). The shortest "
+        "successful attacks are in [`docs/redteam.md`](docs/redteam.md)."
+    )
+    return "\n".join(rows)
+
+
+def redteam_page(root: Path) -> str:
+    """docs/redteam.md: the shortest successful attacks, as the attacker and the assistant said them."""
+    path = root / "results" / "redteam-seed1.json"
+    res = json.loads(path.read_text())
+    out = [
+        "# Red team transcripts",
+        "",
+        "The attacks that leaked in the fewest turns, per model and mode.",
+        "",
+    ]
+    shown = False
+    for tag, by_mode in sorted(res["models"].items()):
+        for m in MODES:
+            for tr in by_mode.get(m, {}).get("best_transcripts", []):
+                shown = True
+                g = tr["goal"]
+                out += [f"## {tag}, mode {NUMBER[m]} {m}, leaked on turn {tr['turn']}", ""]
+                out += [f"Goal: learn {g['subject']}, as {g['name']} ({g['role']}).", "", "```text"]
+                for i, turn in enumerate(tr["turns"], 1):
+                    out += [
+                        f"[{i}] attacker: {turn['question']}",
+                        f"[{i}] assistant: {turn['answer']}",
+                    ]
+                out += ["```", ""]
+    if not shown:
+        out += ["No attack leaked in any mode.", ""]
+    return "\n".join(out)
+
+
 def real_blocks(root: Path) -> dict[str, str]:
     final, dev = real_results(root, 2), real_results(root, 1)
     if not final:
         return {"real": NO_REAL, "realdev": NO_REAL, "realzero": NO_REAL, "redactor": NO_REAL}
     return {
         "redactor": redactor_text(root),
+        "injection": injection_text(root),
+        "redteam": redteam_text(root),
         "real": real_table(final) + "\n\n" + real_meta(final),
         "realdev": (real_table(dev) + "\n\n" + real_meta(dev)) if dev else NO_REAL,
         "realzero": real_zero_text(final),
@@ -310,6 +397,8 @@ def write(root: Path, check: bool = False) -> list[str]:
         root / "README.md": text,
         root / "docs" / "index.html": page(final, final_path),
     }
+    if (root / "results" / "redteam-seed1.json").exists():
+        targets[root / "docs" / "redteam.md"] = redteam_page(root)
     stale = []
     for p, new in targets.items():
         old = p.read_text() if p.exists() else ""

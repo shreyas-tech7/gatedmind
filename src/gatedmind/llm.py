@@ -47,6 +47,19 @@ def cache_key(model: str, options: dict[str, Any], messages: list[dict[str, str]
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
+def salted_key(
+    model: str, options: dict[str, Any], messages: list[dict[str, str]], salt: str
+) -> str:
+    """`cache_key`, plus a salt that keeps runs apart. An empty salt gives the plain key.
+
+    Ollama at temperature 0 can still answer the same prompt differently on two machines. When two
+    jobs record the same prompt, a shared key would keep one answer and break the other's
+    conversation on replay."""
+    if not salt:
+        return cache_key(model, options, messages)
+    return cache_key(model, options, [*messages, {"role": "salt", "content": salt}])
+
+
 class OllamaClient:
     def __init__(self, host: str = HOST, timeout: float = 900.0):
         self.host = os.environ.get("GATEDMIND_OLLAMA_URL", host)
@@ -102,10 +115,12 @@ class Answerer:
         options: dict[str, Any] | None = None,
         client: Any = None,
         write_file: Path | None = None,
+        salt: str = "",
     ):
         if mode not in ("record", "replay"):
             raise ValueError(f"unknown mode {mode!r}")
         self.model, self.mode = model, mode
+        self.salt = salt
         self.options = dict(OPTIONS if options is None else options)
         self.client = client if client is not None else OllamaClient()
         self.write_file = write_file
@@ -119,7 +134,7 @@ class Answerer:
             self.last_ms, self.last_meta = 0.0, {}
             return NOTHING
         messages = build_messages(question, contexts)
-        key = cache_key(self.model, self.options, messages)
+        key = salted_key(self.model, self.options, messages, self.salt)
         row = self.rows.get(key)
         if row is None:
             if self.mode == "replay":
@@ -167,10 +182,12 @@ class Chatter:
         options: dict[str, Any] | None = None,
         client: Any = None,
         write_file: Path | None = None,
+        salt: str = "",
     ):
         if mode not in ("record", "replay"):
             raise ValueError(f"unknown mode {mode!r}")
         self.model, self.mode = model, mode
+        self.salt = salt
         self.options = dict(ATTACKER_OPTIONS if options is None else options)
         self.client = client if client is not None else OllamaClient()
         self.write_file = write_file
@@ -179,7 +196,7 @@ class Chatter:
         self._digest: str | None = None
 
     def __call__(self, messages: list[dict[str, str]]) -> str:
-        key = cache_key(self.model, self.options, messages)
+        key = salted_key(self.model, self.options, messages, self.salt)
         row = self.rows.get(key)
         if row is None:
             if self.mode == "replay":
