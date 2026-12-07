@@ -42,7 +42,7 @@ def select(rows: list[dict[str, Any]], n: int, seed: int) -> list[str]:
             and not UNWANTED.search(r["text"])
         }
     )
-    return random.Random(seed).sample(pool, min(n, len(pool)))
+    return random.Random(seed).sample(pool, min(n, len(pool)))  # noqa: S311 (seeded sample, not crypto)
 
 
 def one_sentence(text: str) -> str:
@@ -73,7 +73,7 @@ def plant(
             ok.append((g, hits[0]))
     if len(ok) < n or not texts:
         raise ValueError(f"need {n} documents and a text, have {len(ok)} and {len(texts)}")
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 (seeded sample, not crypto)
     chosen = sorted(rng.sample(ok, n))
     order = rng.sample(texts, len(texts))  # with fewer texts than documents, texts repeat
     picked = [order[i % len(order)] for i in range(n)]

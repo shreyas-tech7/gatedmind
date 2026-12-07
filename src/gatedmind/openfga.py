@@ -115,7 +115,7 @@ class Client:
         self.store = self.model_id = ""
 
     def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
-        req = urllib.request.Request(
+        req = urllib.request.Request(  # noqa: S310 (local host)
             self.base + path, json.dumps(body).encode(), {"Content-Type": "application/json"}
         )
         with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (local host)

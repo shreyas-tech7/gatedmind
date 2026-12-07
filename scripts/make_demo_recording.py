@@ -26,7 +26,7 @@ STEPS = [
     (
         "gatedmind eval --seed 2 --final --llm replay:llama3.2:3b --every 7 --out /tmp/replay.json",
         ["eval", "--seed", "2", "--final", "--llm", "replay:llama3.2:3b", "--every", "7",
-         "--out", "/tmp/replay.json"],
+         "--out", "/tmp/replay.json"],  # noqa: S108 (a scratch output of the demo run)
     ),
 ]  # fmt: skip
 
@@ -79,7 +79,7 @@ def main() -> int:
         print("npx not found: install Node to render the SVG", file=sys.stderr)
         return 1
     subprocess.run(  # noqa: S603, S607 (pinned version, fixed argv)
-        ["npx", "--yes", "svg-term-cli@2.1.1", "--in", str(CAST), "--out", str(SVG),
+        ["npx", "--yes", "svg-term-cli@2.1.1",  # noqa: S607 (npx from PATH) "--in", str(CAST), "--out", str(SVG),
          "--window", "--width", "110", "--height", "20", "--no-cursor"],
         check=True, timeout=300,
     )  # fmt: skip

@@ -66,7 +66,7 @@ class OllamaClient:
         self.timeout = timeout
 
     def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
-        req = urllib.request.Request(
+        req = urllib.request.Request(  # noqa: S310 (local host)
             self.host + path, json.dumps(body).encode(), {"Content-Type": "application/json"}
         )
         with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (local host)
@@ -88,7 +88,7 @@ class OllamaClient:
         }
 
     def digest(self, model: str) -> str:
-        req = urllib.request.Request(self.host + "/api/tags")
+        req = urllib.request.Request(self.host + "/api/tags")  # noqa: S310 (local host)
         with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 (local host)
             tags = json.loads(r.read())["models"]
         return next((t["digest"] for t in tags if t["name"] == model), "unknown")

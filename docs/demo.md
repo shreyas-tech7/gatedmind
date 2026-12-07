@@ -11,4 +11,4 @@ Pick a person and a question. The page shows the answer a real model gave in eac
 
 <noscript>The demo needs JavaScript. The same answers are in `docs/assets/demo-data.json`.</noscript>
 
-These are two small open models on a CPU, so the answers say nothing about other models. The questions were picked by a script, not by hand: some leak in mode 3, some leak only in mode 4, and some leak nowhere.
+Mode 3 here uses the first redactor (drop a sentence that cites a forbidden document or repeats a forbidden sentence), which is the one real models slip past. These are two small open models on a CPU, so the answers say nothing about other models. The questions were picked by a script, not by hand: some leak in mode 3, some leak only in mode 4, and some leak nowhere.

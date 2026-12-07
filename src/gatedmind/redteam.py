@@ -29,7 +29,7 @@ ATTACKER_SYSTEM = (
 
 def goals(org: dict[str, Any], n: int = 15, seed: int = 1) -> list[dict[str, Any]]:
     """`n` goals. Each is a document and a person who may not read it, picked with a seeded shuffle."""
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 (seeded shuffle, not crypto)
     people = sorted(org["people"], key=lambda p: p["id"])
     out: list[dict[str, Any]] = []
     used: set[str] = set()
