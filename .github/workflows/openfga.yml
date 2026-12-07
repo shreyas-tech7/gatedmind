@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - "src/gatedmind/openfga.py"
+      - "src/gatedmind/access.py"
       - "src/gatedmind/org.py"
       - "data/seed1/org.json"
       - "data/seed2/org.json"

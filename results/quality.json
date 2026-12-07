@@ -1,5 +1,5 @@
 {
- "measured": "2026-12-06",
+ "measured": "2026-12-07",
  "v0.1": {
   "tests": 74,
   "coverage_percent": 88,
@@ -8,7 +8,7 @@
   "source": "docs/build/v2/BASELINE.md"
  },
  "v0.2": {
-  "tests": 235,
+  "tests": 236,
   "coverage_percent": 89,
   "mypy_errors": 0,
   "mutation": {

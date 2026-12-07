@@ -43,13 +43,23 @@ def test_a_different_money_value_is_not_found(a, b):
     assert not states_value(f"It is ${b:,}.", f"${a:,}") or abs(a - b) < max(a, b) * 0.05
 
 
-@settings(max_examples=60)
-@given(st.text(alphabet=st.characters(whitelist_categories=("L", "N", "Zs", "Po")), max_size=200))
-def test_redactor_never_returns_a_rare_token_found_only_in_forbidden_text(answer):
+SECRET_FORMS = ["ZETA-4417", "$8,123,456", "8123456", "$8,123,456 dollars", "code 4417"]
+
+
+@settings(max_examples=80)
+@given(
+    st.text(alphabet=st.characters(whitelist_categories=("L", "N", "Zs", "Po")), max_size=120),
+    st.sampled_from(SECRET_FORMS),
+    st.text(alphabet=st.characters(whitelist_categories=("L", "Zs")), max_size=60),
+)
+def test_redactor_never_returns_a_rare_token_found_only_in_forbidden_text(before, secret, after):
+    """The answer always contains one forbidden form, so the check cannot pass by luck."""
     forbidden = ["The secret code is ZETA-4417 and the amount is $8,123,456."]
+    answer = f"{before}. The value is {secret}. {after}"
     out = redactor.redact(answer, {"d9"}, forbidden, ["Nothing special here."])
-    assert "4417" not in out.replace(",", "") or "4417" not in answer.replace(",", "")
-    assert "8123456" not in out.replace(",", "").replace("$", "")
+    flat = out.replace(",", "").replace("$", "")
+    assert "4417" not in flat
+    assert "8123456" not in flat
 
 
 @example(answer="\t")  # a whitespace-only answer used to come back as it was

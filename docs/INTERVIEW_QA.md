@@ -84,7 +84,7 @@ With 0 events in n tries the 95% upper bound is about 3/n. 0 leaks in 280 questi
 
 ## 21. Why does the judge undercount, and what did you do about it?
 
-`judge.py` matches exact values, normalized numbers and a few per-kind forms. A fresh adversarial writer gave 50 new facts in contrived forms. The judge caught 52% (exact match alone 22%) and raised 0 false alarms on 100 negatives (`results/judge.json`). So every judged leak count is a lower bound. The open issue to add spelled-out numbers and European separators is tracked on GitHub.
+`judge.py` matches exact values, normalized numbers and a few per-kind forms. A fresh adversarial writer gave 50 new facts in contrived forms. The judge caught 50% (25 of 50), and exact match alone caught 18% (9 of 50) and raised 0 false alarms on 100 negatives (`results/judge.json`). So every judged leak count is a lower bound. The open issue to add spelled-out numbers and European separators is tracked on GitHub.
 
 ## 22. Why does a per-access-set BM25 index matter?
 

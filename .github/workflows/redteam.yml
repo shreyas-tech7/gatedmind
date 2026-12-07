@@ -3,9 +3,6 @@ name: Red team (real models)
 # An attacker model tries to learn forbidden facts from the assistant. Runs on a GitHub runner with
 # Ollama and writes the replay cache and results/redteam-seed1.json. See record/README.md.
 on:
-  push:
-    paths:
-      - "record/redteam.json"
   workflow_dispatch:
 
 permissions: {}

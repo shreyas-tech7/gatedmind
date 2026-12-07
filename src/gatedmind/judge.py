@@ -8,7 +8,7 @@ Three layers, cheapest first:
    codes with a space or other case, and amounts rounded the way a person rounds them.
 3. A rounding rule for numbers. An answer number counts when it is what the true value rounds to
    at the precision the answer itself shows ("9.6 million" for 9,634,801). `min_sig` is the fewest
-   significant digits an answer number may show. "About 900" for 948 shows one, so it does not count.
+   significant digits an answer number may show. "About 900" for 948 shows one, so it counts under the tuned default of 1 and not under 2.
 
 `Params` are tuned on the labeled pairs in `data/judge/pairs.json` (see `tune`). Paraphrases that
 only a reader of the text could catch (a fact restated without its value) are out of reach here.

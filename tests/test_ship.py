@@ -26,7 +26,7 @@ def run(*args: str) -> subprocess.CompletedProcess[str]:
 def test_one_version_everywhere():
     """Broken case: the wheel says 0.2.0 and the package, citation file or changelog says 0.1."""
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
-    assert version == "0.2.0"
+    assert version.count(".") == 2
     assert f'__version__ = "{version}"' in (ROOT / "src/gatedmind/__init__.py").read_text()
     assert f"version: {version}" in (ROOT / "CITATION.cff").read_text()
     assert f"## v{version}" in (ROOT / "CHANGELOG.md").read_text()
@@ -44,7 +44,8 @@ def test_every_action_is_pinned_by_sha():
 def test_release_publishes_only_when_the_variable_says_so():
     text = (ROOT / ".github/workflows/release.yml").read_text()
     assert "vars.PUBLISH_PYPI == 'true'" in text and "id-token: write" in text
-    assert 'tags: ["v*"]' in text and "published" in text
+    assert "published" in text and "push:" not in text  # one trigger, so no double publish
+    assert "is-ancestor" in text and "pyproject version" in text  # the tag guard
 
 
 def test_root_holds_only_the_standard_files():

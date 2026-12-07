@@ -130,7 +130,7 @@
       "git status --short",
       "gh api repos/shreyas-tech7/gatedmind/pulls --jq '.[].number'"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "P01",

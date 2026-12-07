@@ -40,7 +40,7 @@ The rollback point for the December 2026 cleanup is the `main` head before it me
 The record lane runs real models in GitHub Actions and commits the answers. It needs no key.
 
 1. Edit `record/request.json` (benchmark answers) or `record/redteam.json` (red team). Give the run a new `run_id`. An old id would overwrite a committed run.
-2. Push the file, or start the workflow by hand from the Actions tab (`Record` or `Red team`, then `Run workflow`).
+2. Push the file to a branch, then start the workflow by hand from the Actions tab (`Record` or `Red team`, pick the branch, then `Run workflow`). A push alone starts nothing, so merging to `main` never launches the matrices.
 3. Wait. Each job prints one line per question. The whole benchmark takes about 2 hours and the red team about 2 hours on 4 CPUs.
 4. The `collect` job commits `results/record/<run id>/`, the scored results and the README. Pull with `git pull --rebase`.
 5. Run `.venv/bin/gatedmind readme --check` and `.venv/bin/python -m pytest`.

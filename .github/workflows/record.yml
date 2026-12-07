@@ -2,9 +2,6 @@ name: Record (real models)
 
 # Runs open models with Ollama on a GitHub runner and writes the replay cache. See record/README.md.
 on:
-  push:
-    paths:
-      - "record/request.json"
   workflow_dispatch:
 
 permissions: {}

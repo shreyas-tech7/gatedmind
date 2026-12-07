@@ -38,7 +38,7 @@ Every leak count leans on one function, the resolver that says who may read what
 
 The nondeterminism. We expected temperature 0 to mean the same answer every time. Ollama does not give that across machines. The same prompt recorded in two jobs gave different replies, and our replay cache kept only the last one it loaded. A red team conversation recorded in one job no longer matched its recorded answers in the next. We salted the cache keys by mode and goal and made replay read one run at a time.
 
-The judge was the second surprise. We tuned it on half of 150 labeled pairs, then asked a fresh blind writer for 50 new facts in forms we had not thought of. Our judge caught 52% of them and exact match caught 22%. It raised no false alarm on 100 negatives. So the leak counts above are lower bounds, because spelled-out numbers and unusual separators can slip past the judge.
+The judge was the second surprise. We tuned it on half of 150 labeled pairs, then asked a fresh blind writer for 50 new facts in forms we had not thought of. Our judge caught 50% of them (25 of 50) and exact match caught 18% (9 of 50). It raised no false alarm on 100 negatives. So the leak counts above are lower bounds, because spelled-out numbers and unusual separators can slip past the judge.
 
 The third was how much the model mattered next to the mode. Over-blocking, where an allowed answer is dropped, was [8.3% for llama and 40.2% for qwen in mode 1](../results/llm-qwen2.5-3b-seed2.json). The design was identical. The model alone moved accuracy by 20 points.
 
