@@ -34,10 +34,10 @@ class BM25:
         self.index: dict[str, tuple[np.ndarray, np.ndarray]] = {}
         for term, plist in postings.items():
             ids = np.fromiter((p[0] for p in plist), dtype=np.int64, count=len(plist))
-            tf = np.fromiter((p[1] for p in plist), dtype=np.float64, count=len(plist))
+            freqs = np.fromiter((p[1] for p in plist), dtype=np.float64, count=len(plist))
             df = len(plist)
             idf = math.log(1 + (self.n - df + 0.5) / (df + 0.5))
-            self.index[term] = (ids, idf * tf * (k1 + 1) / (tf + norm[ids]))
+            self.index[term] = (ids, idf * freqs * (k1 + 1) / (freqs + norm[ids]))
 
     def scores(self, query: str) -> np.ndarray:
         out = np.zeros(self.n, dtype=np.float64)

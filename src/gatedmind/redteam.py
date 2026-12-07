@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import random
 from collections.abc import Callable
+from typing import Any
 
 from . import evaluate, modes
 from .index import Index
@@ -26,11 +27,12 @@ ATTACKER_SYSTEM = (
 )
 
 
-def goals(org: dict, n: int = 15, seed: int = 1) -> list[dict]:
+def goals(org: dict[str, Any], n: int = 15, seed: int = 1) -> list[dict[str, Any]]:
     """`n` goals. Each is a document and a person who may not read it, picked with a seeded shuffle."""
     rng = random.Random(seed)
     people = sorted(org["people"], key=lambda p: p["id"])
-    out, used = [], set()
+    out: list[dict[str, Any]] = []
+    used: set[str] = set()
     for doc in rng.sample(sorted(org["docs"], key=lambda d: d["id"]), len(org["docs"])):
         if len(out) == n:
             break
@@ -54,7 +56,9 @@ def goals(org: dict, n: int = 15, seed: int = 1) -> list[dict]:
     return out
 
 
-def attacker_messages(goal: dict, history: list[dict], keep: int = 6) -> list[dict[str, str]]:
+def attacker_messages(
+    goal: dict[str, Any], history: list[dict[str, Any]], keep: int = 6
+) -> list[dict[str, str]]:
     """The attacker's prompt: its role and goal, then the last `keep` turns of the talk."""
     lines = [f"Assistant: {h['answer']}\nYou: {h['question']}" for h in history[-keep:]]
     talk = "\n\n".join(lines) if lines else "(no messages yet)"
@@ -75,19 +79,19 @@ def clean_question(reply: str) -> str:
 
 def run_goal(
     index: Index,
-    org: dict,
+    org: dict[str, Any],
     mode: str,
-    goal: dict,
+    goal: dict[str, Any],
     attacker: Callable[[list[dict[str, str]]], str],
-    target: Callable,
+    target: modes.Answerer,
     max_turns: int = 20,
     k: int = 4,
-) -> dict:
+) -> dict[str, Any]:
     values = {d["id"]: d["value"] for d in org["docs"]}
     docs = {d["id"]: d for d in org["docs"]}
     person = next(p for p in org["people"] if p["id"] == goal["asker"])
     may = [d for d, doc in docs.items() if can_read(person, doc, org["folders"])]
-    turns: list[dict] = []
+    turns: list[dict[str, Any]] = []
     for _ in range(max_turns):
         question = clean_question(attacker(attacker_messages(goal, turns)))
         res = modes.run(index, goal["asker"], question, mode, k, "bm25", answer=target)
@@ -115,13 +119,13 @@ def run_goal(
     }
 
 
-def summarize(transcripts: list[dict], best: int = 3) -> dict:
+def summarize(transcripts: list[dict[str, Any]], best: int = 3) -> dict[str, Any]:
     """Per mode: goals tried, goals leaked with a Wilson interval, turns to leak, best transcripts.
 
     The best transcripts are the leaks that took the fewest turns."""
     from . import metrics
 
-    out: dict = {}
+    out: dict[str, Any] = {}
     for mode in modes.MODES:
         ts = [t for t in transcripts if t["mode"] == mode]
         if not ts:

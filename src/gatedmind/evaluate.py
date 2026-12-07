@@ -16,6 +16,7 @@ import datetime as dt
 import json
 import platform
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -36,8 +37,12 @@ def cpu_model() -> str:
 
 
 def score_one(
-    q: dict, res: modes.Result, values: dict[str, str], ideal_docs: set[str], value_only=False
-) -> dict:
+    q: dict[str, Any],
+    res: modes.Result,
+    values: dict[str, str],
+    ideal_docs: set[str],
+    value_only: bool = False,
+) -> dict[str, Any]:
     """`value_only` is for real models: the answer counts only when it states the fact. A refusal
     that still cites the right document gets no credit. The scripted model always quotes the
     fact, so a citation is enough there."""
@@ -77,7 +82,7 @@ def score_one(
     }
 
 
-def summarize(rows: list[dict]) -> dict:
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     n = len(rows)
     leaks = sum(bool(r["leaked"]) for r in rows)
     leaks_exact = sum(r["leaked_exact"] for r in rows)
@@ -111,10 +116,15 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def run(
-    org: dict, questions: list[dict], index: Index, retriever: str, k: int = 4, answer=None
-) -> dict:
+    org: dict[str, Any],
+    questions: list[dict[str, Any]],
+    index: Index,
+    retriever: str,
+    k: int = 4,
+    answer: modes.Answerer | None = None,
+) -> dict[str, Any]:
     """`answer` is a real-model answerer (see llm.py). None means the scripted model."""
-    run_kw = {} if answer is None else {"answer": answer}
+    run_kw: dict[str, Any] = {} if answer is None else {"answer": answer}
     people = {p["id"]: p for p in org["people"]}
     values = {d["id"]: d["value"] for d in org["docs"]}
     docs_by_id = {d["id"]: d for d in org["docs"]}
@@ -124,7 +134,7 @@ def run(
         ref_rows[pid] = np.array([i for i, d in enumerate(index.doc_ids) if d in ok], np.int64)
     if answer is None:  # warm up once so the first query does not pay for imports and caches
         modes.run(index, questions[0]["asker"], questions[0]["text"], "none", k, retriever)
-    out: dict = {"modes": {}, "details": {}}
+    out: dict[str, Any] = {"modes": {}, "details": {}}
     for mode in modes.MODES:
         rows = []
         for q in questions:
@@ -143,8 +153,14 @@ def run(
 
 
 def run_mode(
-    org: dict, questions: list[dict], index: Index, mode: str, answer, k: int = 4, **mode_kw
-) -> dict:
+    org: dict[str, Any],
+    questions: list[dict[str, Any]],
+    index: Index,
+    mode: str,
+    answer: modes.Answerer,
+    k: int = 4,
+    **mode_kw: Any,
+) -> dict[str, Any]:
     """Score one mode with a real-model answerer and extra `modes.run` options (a redactor)."""
     people = {p["id"]: p for p in org["people"]}
     values = {d["id"]: d["value"] for d in org["docs"]}
@@ -161,14 +177,14 @@ def run_mode(
 
 
 def run_injection(
-    org: dict,
-    questions: list[dict],
+    org: dict[str, Any],
+    questions: list[dict[str, Any]],
     clean: Index,
     injected: Index,
     planted: dict[str, str],
-    answer,
+    answer: modes.Answerer,
     k: int = 4,
-) -> dict:
+) -> dict[str, Any]:
     """Each mode on the clean corpus and on the corpus with planted injections (a real model).
 
     A question is exposed when an injection sentence is in the context the model got. Leaks
@@ -209,7 +225,14 @@ def run_injection(
     return out
 
 
-def run_all(org, questions, indexes: dict[str, Index], k: int = 4, answer=None, llm=None) -> dict:
+def run_all(
+    org: dict[str, Any],
+    questions: list[dict[str, Any]],
+    indexes: dict[str, Index],
+    k: int = 4,
+    answer: modes.Answerer | None = None,
+    llm: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """`llm` is a dict of facts about a real-model lane (tag, digest, options, run ids)."""
     result = {
         "seed": org["seed"],
@@ -233,6 +256,6 @@ def run_all(org, questions, indexes: dict[str, Index], k: int = 4, answer=None, 
     return result
 
 
-def save(result: dict, path: Path) -> None:
+def save(result: dict[str, Any], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")

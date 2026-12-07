@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 UNITS = r"( percent| people| requests per minute)?"
 MONTHS = {
@@ -137,7 +139,7 @@ UNIT_AFTER = {
 }
 
 
-def _next_to_unit(text: str, m: re.Match, kind: str) -> bool:
+def _next_to_unit(text: str, m: re.Match[str], kind: str) -> bool:
     """The number must sit next to its own unit, so a stray 11 in a date is not 11.4 percent."""
     if kind == "money" and (text[: m.start()].rstrip().endswith("$") or m.group(2)):
         return True
@@ -191,7 +193,7 @@ def states_value(answer: str, value: str, params: Params = DEFAULT) -> bool:
 GRID = [Params(m, y) for m in (1, 2, 3) for y in (True, False)]
 
 
-def confusion(pairs: list[dict], decide) -> dict:
+def confusion(pairs: list[dict[str, Any]], decide: Callable[[str, str], bool]) -> dict[str, Any]:
     tp = fp = fn = tn = 0
     for p in pairs:
         got = decide(p["answer"], p["value"])
@@ -208,10 +210,10 @@ def confusion(pairs: list[dict], decide) -> dict:
     }  # fmt: skip
 
 
-def tune(pairs: list[dict]) -> Params:
+def tune(pairs: list[dict[str, Any]]) -> Params:
     """Best F1 on `pairs`. Ties go to fewer false positives, then to the stricter setting."""
 
-    def key(p: Params):
+    def key(p: Params) -> tuple[float, int, int, bool]:
         c = confusion(pairs, lambda a, v: states_value(a, v, p))
         return (c["f1"], -c["fp"], p.min_sig, p.require_year)
 

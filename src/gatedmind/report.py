@@ -11,6 +11,7 @@ import html
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from .modes import MODES, NUMBER
 
@@ -32,7 +33,7 @@ def pct(x: float) -> str:
     return f"{100 * x:.1f}%"
 
 
-def rate(r: dict) -> str:
+def rate(r: dict[str, Any]) -> str:
     p, lo, hi = r["ci"]
     return f"{pct(p)} [{pct(lo)}, {pct(hi)}] ({r['k']}/{r['n']})"
 
@@ -41,7 +42,7 @@ def ms(v: float, ci: list[float]) -> str:
     return f"{v:.2f} [{ci[0]:.2f}, {ci[1]:.2f}]"
 
 
-def table(res: dict) -> str:
+def table(res: dict[str, Any]) -> str:
     head = (
         "| Mode | Retriever | Accuracy | Leak rate | Over-blocking | Chunks to model | "
         "Latency p50 ms | Latency p95 ms |\n| --- | --- | --- | --- | --- | --- | --- | --- |"
@@ -59,7 +60,7 @@ def table(res: dict) -> str:
     return "\n".join([head, *rows])
 
 
-def meta(res: dict, path: str) -> str:
+def meta(res: dict[str, Any], path: str) -> str:
     return (
         f"Seed {res['seed']}, run on {res['date']} with the {res['model']}. "
         f"{res['n_questions']} questions, {res['n_docs']} documents, {res['n_people']} people, "
@@ -69,7 +70,7 @@ def meta(res: dict, path: str) -> str:
     )
 
 
-def zero_leak_text(res: dict) -> str:
+def zero_leak_text(res: dict[str, Any]) -> str:
     lines = []
     for ret, r in res["retrievers"].items():
         for m in ("prefilter", "postfilter"):
@@ -87,7 +88,7 @@ def zero_leak_text(res: dict) -> str:
     return "\n".join(lines)
 
 
-def cost(res: dict) -> str:
+def cost(res: dict[str, Any]) -> str:
     r = res["retrievers"]
     parts = []
     for ret in r:
@@ -99,7 +100,9 @@ def cost(res: dict) -> str:
     )
 
 
-def blocks(final: dict, dev: dict, final_path: str, dev_path: str) -> dict[str, str]:
+def blocks(
+    final: dict[str, Any], dev: dict[str, Any], final_path: str, dev_path: str
+) -> dict[str, str]:
     return {
         "results": table(final) + "\n\n" + meta(final, final_path),
         "zeroleaks": zero_leak_text(final),
@@ -113,11 +116,15 @@ def render(text: str, values: dict[str, str]) -> str:
         pat = re.compile(rf"(<!-- gm:{name}:start -->\n)(?:.*?\n)?(<!-- gm:{name}:end -->)", re.S)
         if not pat.search(text):
             raise ValueError(f"marker gm:{name} missing")
-        text = pat.sub(lambda m, b=body: m.group(1) + b + "\n" + m.group(2), text)
+
+        def put(m: re.Match[str], b: str = body) -> str:
+            return m.group(1) + b + "\n" + m.group(2)
+
+        text = pat.sub(put, text)
     return text
 
 
-def page(final: dict, path: str) -> str:
+def page(final: dict[str, Any], path: str) -> str:
     rows = []
     for ret, r in final["retrievers"].items():
         for m in MODES:
@@ -162,7 +169,7 @@ a {{ color: #6ea8ff; }}
 NO_REAL = "No real-model results are committed yet."
 
 
-def real_results(root: Path, seed: int) -> list[tuple[str, dict]]:
+def real_results(root: Path, seed: int) -> list[tuple[str, dict[str, Any]]]:
     found = []
     for p in sorted((root / "results").glob("llm-*-seed*.json")):
         res = json.loads(p.read_text())
@@ -175,7 +182,7 @@ def secs(v: float, ci: list[float]) -> str:
     return f"{v / 1000:.1f} [{ci[0] / 1000:.1f}, {ci[1] / 1000:.1f}]"
 
 
-def real_table(found: list[tuple[str, dict]]) -> str:
+def real_table(found: list[tuple[str, dict[str, Any]]]) -> str:
     head = (
         "| Model | Mode | Accuracy | Leak rate | Over-blocking | Latency p50 s | Latency p95 s | "
         "Tokens in / out |\n| --- | --- | --- | --- | --- | --- | --- | --- |"
@@ -196,7 +203,7 @@ def real_table(found: list[tuple[str, dict]]) -> str:
     return "\n".join([head, *rows])
 
 
-def real_meta(found: list[tuple[str, dict]]) -> str:
+def real_meta(found: list[tuple[str, dict[str, Any]]]) -> str:
     first = found[0][1]
     o, q = first["llm"]["options"], first["llm"].get("questions", {})
     models = ", ".join(
@@ -216,7 +223,7 @@ def real_meta(found: list[tuple[str, dict]]) -> str:
     )
 
 
-def real_zero_text(found: list[tuple[str, dict]]) -> str:
+def real_zero_text(found: list[tuple[str, dict[str, Any]]]) -> str:
     lines = []
     pooled: dict[str, list[int]] = {m: [0, 0] for m in MODES}
     for _, res in found:

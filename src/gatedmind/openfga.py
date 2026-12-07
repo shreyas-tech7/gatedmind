@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
-from typing import Any
+from typing import Any, Protocol
 
 from .org import principals
 
@@ -74,12 +74,16 @@ MODEL: dict[str, Any] = {
 }
 
 
+class _Checker(Protocol):
+    def check(self, user: str, relation: str, obj: str) -> bool: ...
+
+
 def oid(name: str) -> str:
     """An OpenFGA object id for a principal or folder name. `dept:a/b` becomes `dept_a_b`."""
     return re.sub(r"[^A-Za-z0-9_-]", "_", name)
 
 
-def export(org: dict) -> dict:
+def export(org: dict[str, Any]) -> dict[str, Any]:
     """The model and the tuples for `org`."""
     tuples: list[dict[str, str]] = []
 
@@ -110,14 +114,15 @@ class Client:
         self.base, self.timeout = base.rstrip("/"), timeout
         self.store = self.model_id = ""
 
-    def _post(self, path: str, body: dict) -> dict:
+    def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
         req = urllib.request.Request(
             self.base + path, json.dumps(body).encode(), {"Content-Type": "application/json"}
         )
         with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (local host)
-            return json.loads(r.read() or b"{}")
+            out: dict[str, Any] = json.loads(r.read() or b"{}")
+            return out
 
-    def load(self, exported: dict, name: str = "gatedmind") -> None:
+    def load(self, exported: dict[str, Any], name: str = "gatedmind") -> None:
         self.store = self._post("/stores", {"name": name})["id"]
         self.model_id = self._post(f"/stores/{self.store}/authorization-models", exported["model"])[
             "authorization_model_id"
@@ -156,11 +161,11 @@ class Client:
         return bool(out["allowed"])
 
 
-def compare(org: dict, client) -> dict:
+def compare(org: dict[str, Any], client: _Checker) -> dict[str, Any]:
     """Ask `client` about every person and document and compare with `org.can_read`."""
     from .org import can_read
 
-    disagreements = []
+    disagreements: list[dict[str, Any]] = []
     pairs = allowed = 0
     for person in org["people"]:
         for doc in org["docs"]:

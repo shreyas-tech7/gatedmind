@@ -18,6 +18,7 @@ import re
 import numpy as np
 
 from .bm25 import tokenize
+from .embed import Embedder
 from .index import sentences
 from .model import NOTHING
 
@@ -58,7 +59,7 @@ def ngrams(text: str, n: int) -> set[tuple[str, ...]]:
     return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
 
 
-def _unit_vectors(embedder, texts: list[str]) -> np.ndarray:
+def _unit_vectors(embedder: Embedder, texts: list[str]) -> np.ndarray:
     if not texts:
         return np.zeros((0, 1), dtype=np.float32)
     v = np.asarray(embedder.embed(texts), dtype=np.float32)
@@ -71,7 +72,7 @@ def redact(
     forbidden_docs: set[str],
     forbidden_text: list[str],
     allowed_text: list[str],
-    embedder=None,
+    embedder: Embedder | None = None,
     tau: float = 0.8,
     n: int = 4,
 ) -> str:
@@ -96,7 +97,7 @@ def redact(
                 continue
             if rare_tokens(u) & bad_rare or ngrams(u, n) & bad_grams:
                 continue
-            if f_vec is not None and len(f_vec) and bare:
+            if embedder is not None and f_vec is not None and len(f_vec) and bare:
                 v = _unit_vectors(embedder, [bare])[0]
                 top_f = float((f_vec @ v).max())
                 top_a = float((a_vec @ v).max()) if a_vec is not None and len(a_vec) else -1.0

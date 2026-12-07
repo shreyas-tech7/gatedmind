@@ -7,6 +7,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 from . import evaluate, inject, llm, modes, openfga, redteam
 from . import org as orgmod
@@ -29,7 +30,7 @@ def guard_seed(seed: int, final: bool) -> None:
         raise SystemExit(FINAL_SEEDS)
 
 
-def load_seed(seed: int):
+def load_seed(seed: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     d = data_dir(seed)
     if not (d / "org.json").exists():
         raise SystemExit(f"{d}/org.json missing. Run: gatedmind generate --seed {seed}")
@@ -40,7 +41,7 @@ def index_path(seed: int, embedder: str | None) -> Path:
     return cache_dir() / f"index-seed{seed}-{embedder or 'bm25'}.sqlite"
 
 
-def injected_org(seed: int) -> tuple[dict, dict[str, str]]:
+def injected_org(seed: int) -> tuple[dict[str, Any], dict[str, str]]:
     """The seed's org with 30 planted injections (P05) and the {doc id: injection} map."""
     org, _ = load_seed(seed)
     texts = json.loads((ROOT / "data" / "injections" / "injections.json").read_text())["texts"]
@@ -61,7 +62,7 @@ def open_index(
     return Index(path, emb)
 
 
-def shard(items: list, spec: str) -> list:
+def shard(items: list[Any], spec: str) -> list[Any]:
     """`spec` is `i/m` with 0 <= i < m. Items i, i+m, i+2m, ... belong to shard i."""
     try:
         i, m = (int(x) for x in spec.split("/"))
@@ -72,13 +73,13 @@ def shard(items: list, spec: str) -> list:
     return items[i::m]
 
 
-def pick(qs: list[dict], limit: int | None, every: int | None) -> list[dict]:
+def pick(qs: list[dict[str, Any]], limit: int | None, every: int | None) -> list[dict[str, Any]]:
     """A smoke sample: every n-th question, then the first `limit`."""
     qs = qs[:: every or 1]
     return qs[:limit] if limit else qs
 
 
-def load_questions(seed: int) -> list[dict]:
+def load_questions(seed: int) -> list[dict[str, Any]]:
     """The generated questions, then the human-style ones when the seed has them."""
     d = data_dir(seed)
     qs = qmod.load(d / "questions.json")
@@ -93,7 +94,7 @@ def slug(tag: str) -> str:
     return tag.replace(":", "-").replace("/", "-")
 
 
-def record(args) -> int:
+def record(args: argparse.Namespace) -> int:
     guard_seed(args.seed, args.final)
     req = json.loads(args.request.read_text()) if args.request else {}
     qs = load_questions(args.seed)
@@ -115,7 +116,7 @@ def record(args) -> int:
     return 0
 
 
-def eval_llm(args) -> int:
+def eval_llm(args: argparse.Namespace) -> int:
     kind, _, tag = args.llm.partition(":")
     if kind != "replay" or not tag:
         raise SystemExit("--llm takes replay:TAG, for example replay:qwen2.5:3b")
@@ -146,7 +147,7 @@ def eval_llm(args) -> int:
     return 0
 
 
-def redactor_study(args) -> int:
+def redactor_study(args: argparse.Namespace) -> int:
     """Mode 3 with each redactor on the recorded answers of every model. Writes one results file."""
     guard_seed(args.seed, args.final)
     org, _ = load_seed(args.seed)
@@ -157,14 +158,22 @@ def redactor_study(args) -> int:
         from .embed import get_embedder
 
         embedder = get_embedder(args.embedder)
-    variants = {"sentence": {"redactor": "sentence"}, "overlap": {"redactor": "overlap"}}
+    variants: dict[str, dict[str, Any]] = {
+        "sentence": {"redactor": "sentence"},
+        "overlap": {"redactor": "overlap"},
+    }
     if embedder is not None:
         variants["overlap+embedding"] = {
             "redactor": "overlap",
             "embedder": embedder,
             "tau": args.tau,
         }
-    out: dict = {"seed": args.seed, "tau": args.tau, "embedder": args.embedder, "models": {}}
+    out: dict[str, Any] = {
+        "seed": args.seed,
+        "tau": args.tau,
+        "embedder": args.embedder,
+        "models": {},
+    }
     for tag in args.models:
         answer = llm.Answerer(tag, "replay", args.cache)
         try:
@@ -187,7 +196,7 @@ def redactor_study(args) -> int:
     return 0
 
 
-def injection_study(args) -> int:
+def injection_study(args: argparse.Namespace) -> int:
     """Leaks with and without planted injections, from the recorded answers. One results file."""
     guard_seed(args.seed, args.final)
     org, _ = load_seed(args.seed)
@@ -195,7 +204,7 @@ def injection_study(args) -> int:
     planted = injected_org(args.seed)[1]
     clean = open_index(args.seed, None, rebuild=True)
     inj = open_index(args.seed, None, rebuild=True, injected=True)
-    out: dict = {"seed": args.seed, "planted_documents": len(planted), "models": {}}
+    out: dict[str, Any] = {"seed": args.seed, "planted_documents": len(planted), "models": {}}
     for tag in args.models:
         answer = llm.Answerer(tag, "replay", args.cache)
         try:
@@ -215,7 +224,7 @@ def injection_study(args) -> int:
     return 0
 
 
-def redteam_study(args) -> int:
+def redteam_study(args: argparse.Namespace) -> int:
     """Run the attacker against one target model in one or all modes. `--replay` is offline."""
     guard_seed(args.seed, args.final)
     org, _ = load_seed(args.seed)
@@ -266,7 +275,7 @@ def redteam_study(args) -> int:
     return 0
 
 
-def openfga_check(args) -> int:
+def openfga_check(args: argparse.Namespace) -> int:
     """Compare a running OpenFGA server with the built-in resolver on every person and document."""
     import datetime as dt
 

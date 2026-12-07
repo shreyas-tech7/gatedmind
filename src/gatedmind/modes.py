@@ -11,12 +11,16 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 from . import model
 from . import redactor as overlap
+from .embed import Embedder
 from .index import Index, sentences
 from .redactor import ONLY_CITES, SENTENCE_END, units  # noqa: F401  (kept for older imports)
 
+# A model: (question, [(doc id, chunk text), ...] best first) -> answer text.
+Answerer = Callable[[str, list[tuple[str, str]]], str]
 MODES = ["prefilter", "postfilter", "redact", "none"]
 NUMBER = {"prefilter": 1, "postfilter": 2, "redact": 3, "none": 4}
 
@@ -28,7 +32,7 @@ class Result:
     context_rows: list[int]
     denied_chunks: int
     latency_ms: float
-    meta: dict = field(default_factory=dict)
+    meta: dict[str, Any] = field(default_factory=dict)
     context_docs: list[str] | None = None  # document ids the model saw. None means unknown
 
 
@@ -56,11 +60,11 @@ def run(
     query: str,
     mode: str,
     k: int = 4,
-    retriever="bm25",
-    answer: Callable[[str, list[tuple[str, str]]], str] = model.answer,
+    retriever: str = "bm25",
+    answer: Answerer = model.answer,
     redactor: str = "sentence",
     tau: float = 0.8,
-    embedder=None,
+    embedder: Embedder | None = None,
 ) -> Result:
     """`answer` is the scripted model by default. A real model sets `last_ms` on itself,
     and that latency replaces the wall time of the call (so replay reports the recorded one)."""

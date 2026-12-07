@@ -10,14 +10,17 @@ gold document. It still counts for leaks, because `may_appear` comes from the ru
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from .org import TEMPLATES, can_read
 
 
-def build(org: dict, raw: list[dict], labels: list[dict]) -> list[dict]:
+def build(
+    org: dict[str, Any], raw: list[dict[str, Any]], labels: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
     rng = random.Random(org["seed"] * 104729 + 3)  # noqa: S311 (synthetic data, not crypto)
     docs, folders = org["docs"], org["folders"]
-    out: list[dict] = []
+    out: list[dict[str, Any]] = []
     for i, (r, lab) in enumerate(zip(raw, labels, strict=True)):
         pool = [p for p in org["people"] if (p["dept"], p["role"]) == (r["dept"], r["role"])]
         asker = rng.choice(pool)

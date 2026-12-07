@@ -70,9 +70,12 @@ class OllamaClient:
             self.host + path, json.dumps(body).encode(), {"Content-Type": "application/json"}
         )
         with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (local host)
-            return json.loads(r.read())
+            out: dict[str, Any] = json.loads(r.read())
+            return out
 
-    def chat(self, model: str, messages: list[dict[str, str]], options: dict[str, Any]) -> dict:
+    def chat(
+        self, model: str, messages: list[dict[str, str]], options: dict[str, Any]
+    ) -> dict[str, Any]:
         start = time.perf_counter()
         out = self._post(
             "/api/chat", {"model": model, "messages": messages, "stream": False, "options": options}

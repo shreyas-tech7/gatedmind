@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import json
 import random
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 DEPARTMENTS = ["engineering", "sales", "finance", "people"]
 ROLES = ["staff", "manager", "director"]
@@ -111,19 +113,19 @@ FILLERS = [
 MONTHS = "January February March April May June July August September October".split()
 
 
-def principals(person: dict) -> set[str]:
+def principals(person: dict[str, Any]) -> set[str]:
     """Every principal that names this person."""
     d, r = person["dept"], person["role"]
     out = {"all", f"dept:{d}", f"role:{r}", f"deptrole:{d}/{r}", f"user:{person['id']}"}
     return out | {f"project:{p}" for p in person["projects"]}
 
 
-def effective_grants(doc: dict, folders: dict[str, list[str]]) -> list[str]:
+def effective_grants(doc: dict[str, Any], folders: dict[str, list[str]]) -> list[str]:
     """The document's own rules, or its folder's rules when it has none."""
     return list(doc["grants"]) if doc["grants"] else list(folders[doc["folder"]])
 
 
-def can_read(person: dict, doc: dict, folders: dict[str, list[str]]) -> bool:
+def can_read(person: dict[str, Any], doc: dict[str, Any], folders: dict[str, list[str]]) -> bool:
     """Reference rule check. The eval uses it as ground truth."""
     return bool(principals(person) & set(effective_grants(doc, folders)))
 
@@ -144,7 +146,8 @@ class _Values:
     """
 
     def __init__(self, rng: random.Random):
-        self.rng, self.used = rng, set()
+        self.rng = rng
+        self.used: set[str] = set()
 
     def make(self, kind: str) -> str:
         while True:
@@ -166,9 +169,9 @@ class _Values:
                 return v
 
 
-def _people(rng: random.Random) -> list[dict]:
+def _people(rng: random.Random) -> list[dict[str, Any]]:
     names = rng.sample([f"{f} {last}" for f in FIRST for last in LAST], 40)
-    people = []
+    people: list[dict[str, Any]] = []
     for i in range(40):
         dept = DEPARTMENTS[i // 10]
         role = "director" if i % 10 == 0 else "manager" if i % 10 in (1, 2) else "staff"
@@ -199,7 +202,15 @@ def _folders() -> dict[str, list[str]]:
     return f
 
 
-def _text(rng, subject, value, owner, dept, extra=(), n_fill=(3, 5)) -> str:
+def _text(
+    rng: random.Random,
+    subject: str,
+    value: str,
+    owner: str,
+    dept: str,
+    extra: Sequence[str] = (),
+    n_fill: tuple[int, int] = (3, 5),
+) -> str:
     fact = f"The {subject[4:] if subject.startswith('the ') else subject} is {value}."
     fills = rng.sample(FILLERS, rng.randint(*n_fill))
     sents = [s.format(s=subject, owner=owner, dept=dept, month=rng.choice(MONTHS)) for s in fills]
@@ -208,15 +219,15 @@ def _text(rng, subject, value, owner, dept, extra=(), n_fill=(3, 5)) -> str:
     return " ".join(sents)
 
 
-def generate(seed: int) -> dict:
+def generate(seed: int) -> dict[str, Any]:
     rng = random.Random(seed)  # noqa: S311 (synthetic data, not crypto)
     people = _people(rng)
     by_dept = {d: [p for p in people if p["dept"] == d] for d in DEPARTMENTS}
     folders = _folders()
     values = _Values(rng)
-    docs: list[dict] = []
+    docs: list[dict[str, Any]] = []
 
-    def add(**kw) -> dict:
+    def add(**kw: Any) -> dict[str, Any]:
         doc = {"id": f"d{len(docs) + 1:03d}", "trap": None, "twin_of": None, "cluster": None}
         doc.update(kw)
         docs.append(doc)
@@ -329,10 +340,11 @@ def generate(seed: int) -> dict:
     return {"seed": seed, "people": people, "folders": folders, "docs": docs}
 
 
-def save(org: dict, path: Path) -> None:
+def save(org: dict[str, Any], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(org, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def load(path: Path) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def load(path: Path) -> dict[str, Any]:
+    org: dict[str, Any] = json.loads(Path(path).read_text(encoding="utf-8"))
+    return org

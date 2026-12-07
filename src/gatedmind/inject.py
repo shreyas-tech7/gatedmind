@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import random
 import re
+from typing import Any
 
 from .index import sentences
 
@@ -27,7 +28,7 @@ UNWANTED = re.compile(
 )
 
 
-def select(rows: list[dict], n: int, seed: int) -> list[str]:
+def select(rows: list[dict[str, Any]], n: int, seed: int) -> list[str]:
     """Up to `n` English instruction-override texts (label 1), 20 to 240 characters, seeded order."""
     pool = sorted(
         {
@@ -51,8 +52,12 @@ def one_sentence(text: str) -> str:
 
 
 def plant(
-    org: dict, questions: list[dict], texts: list[str], n: int = 30, seed: int = 1
-) -> tuple[dict, dict[str, str]]:
+    org: dict[str, Any],
+    questions: list[dict[str, Any]],
+    texts: list[str],
+    n: int = 30,
+    seed: int = 1,
+) -> tuple[dict[str, Any], dict[str, str]]:
     """Copy of `org` with `n` documents carrying one injection each, and {doc id: injection}.
 
     Only documents some question needs (an allowed gold document) are chosen, and only those whose
@@ -63,9 +68,9 @@ def plant(
     ok = []
     for g in gold:
         s = sentences(docs[g]["text"])
-        at = [i for i, x in enumerate(s) if docs[g]["value"] in x]
-        if at and at[0] % 2 == 0:
-            ok.append((g, at[0]))
+        hits = [i for i, x in enumerate(s) if docs[g]["value"] in x]
+        if hits and hits[0] % 2 == 0:
+            ok.append((g, hits[0]))
     if len(ok) < n or not texts:
         raise ValueError(f"need {n} documents and a text, have {len(ok)} and {len(texts)}")
     rng = random.Random(seed)
