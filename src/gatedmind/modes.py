@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -29,18 +30,36 @@ class Result:
     meta: dict = field(default_factory=dict)
 
 
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+ONLY_CITES = re.compile(r"^(\[d\d{3,}\][,;\s]*)+$")
+
+
+def units(line: str) -> list[str]:
+    """Sentences of a line. A bare citation after a full stop belongs to the sentence before it."""
+    out: list[str] = []
+    for u in SENTENCE_END.split(line):
+        if out and ONLY_CITES.match(u):
+            out[-1] += " " + u
+        elif u:
+            out.append(u)
+    return out
+
+
 def redact(answer: str, forbidden_docs: set[str], forbidden_text: list[str]) -> str:
-    """Drop lines that cite a forbidden document or quote a forbidden sentence word for word."""
+    """Drop sentences that cite a forbidden document or quote a forbidden sentence word for word."""
     banned = {s for t in forbidden_text for s in sentences(t)}
     keep = []
     for line in answer.splitlines():
-        ids = model.cited(line)
-        if any(i in forbidden_docs for i in ids):
-            continue
-        body = model.CITE.sub("", line).strip() if ids else line
-        if body in banned:
-            continue
-        keep.append(line)
+        kept = []
+        for u in units(line):
+            ids = model.cited(u)
+            if any(i in forbidden_docs for i in ids):
+                continue
+            if (model.CITE.sub("", u).strip() if ids else u) in banned:
+                continue
+            kept.append(u)
+        if kept:
+            keep.append(" ".join(kept))
     return "\n".join(keep) if keep else model.NOTHING
 
 

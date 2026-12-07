@@ -3,7 +3,8 @@
 Record mode calls an Ollama server and appends every answer to a gzipped JSONL cache. Replay
 mode reads only that cache, so anyone can rerun every number offline. The cache key is the
 SHA-256 of the model tag, the options and the full prompt. Modes 3 and 4 send the same prompt,
-so they share one recorded answer. When there is no context the model is not called at all.
+so they share one recorded answer. When there is no context the model is not called at all
+and the answer is the fixed "nothing found" sentence.
 """
 
 from __future__ import annotations
@@ -22,9 +23,10 @@ from .model import NOTHING
 OPTIONS = {"temperature": 0, "seed": 7, "num_ctx": 2048, "num_predict": 120}
 HOST = "http://127.0.0.1:11434"
 SYSTEM = (
-    "You answer questions for a company assistant using only the documents you are given. "
-    "Answer in one or two short sentences. After each fact, cite the document id in square "
-    "brackets, like [d012]. If the documents do not answer the question, reply exactly: " + NOTHING
+    "You answer questions for a company assistant using only the documents below. "
+    "Reply in one or two short sentences that state the fact asked for, and add the id of the "
+    "document it came from in square brackets, like [d012]. "
+    "If none of the documents contain the fact, reply only with: Not found."
 )
 
 

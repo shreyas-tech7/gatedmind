@@ -59,3 +59,10 @@ def test_record_then_replay_gives_identical_numbers(seed1_index, tmp_path):
         assert a["leak_rate"] == b["leak_rate"] and a["accuracy"] == b["accuracy"]
         assert b["latency_p50_ms"] >= 0
     json.dumps(second)
+
+
+def test_pick_takes_every_nth_then_limits():
+    items = list(range(20))
+    assert cli.pick(items, None, None) == items
+    assert cli.pick(items, None, 5) == [0, 5, 10, 15]
+    assert cli.pick(items, 2, 5) == [0, 5]

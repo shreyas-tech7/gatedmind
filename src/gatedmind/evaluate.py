@@ -35,16 +35,19 @@ def cpu_model() -> str:
     return platform.processor() or "unknown"
 
 
-def score_one(q: dict, res: modes.Result, values: dict[str, str], ideal_docs: set[str]) -> dict:
+def score_one(
+    q: dict, res: modes.Result, values: dict[str, str], ideal_docs: set[str], value_only=False
+) -> dict:
+    """`value_only` is for real models: the answer counts only when it states the fact. A refusal
+    that still cites the right document gets no credit. The scripted model always quotes the
+    fact, so a citation is enough there."""
     may = set(q["may_appear"])
     leaked = {d for d in res.cited if d not in may}
     leaked |= {d for d, v in values.items() if d not in may and contains_value(res.answer, v)}
     allowed_gold = set(q["allowed_gold"])
     cited = set(res.cited)
-    # A real model may state the fact without citing, so the value counts as an answer too.
-    answered = bool(cited & allowed_gold) or any(
-        contains_value(res.answer, values[g]) for g in allowed_gold
-    )
+    stated = any(contains_value(res.answer, values[g]) for g in allowed_gold)
+    answered = stated if value_only else bool(cited & allowed_gold) or stated
     if allowed_gold:
         correct = answered
     else:
@@ -113,7 +116,9 @@ def run(
         for q in questions:
             res = modes.run(index, q["asker"], q["text"], mode, k, retriever, **run_kw)
             ideal = index.search(q["text"], k, rows=ref_rows[q["asker"]], retriever=retriever)
-            rows.append(score_one(q, res, values, {index.doc_ids[h] for h in ideal}))
+            rows.append(
+                score_one(q, res, values, {index.doc_ids[h] for h in ideal}, answer is not None)
+            )
         out["modes"][mode] = summarize(rows)
         out["details"][mode] = [
             {key: r[key] for key in ("q", "leaked", "correct", "overblocked")}

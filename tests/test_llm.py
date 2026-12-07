@@ -45,7 +45,7 @@ def test_cache_key_is_stable_and_changes_with_every_input():
 
 def test_prompt_lists_document_ids_and_the_question():
     m = llm.build_messages("What is x?", CTX)
-    assert m[0]["role"] == "system" and NOTHING in m[0]["content"]
+    assert m[0]["role"] == "system" and "Not found" in m[0]["content"]
     assert "[d001] The code is 123." in m[1]["content"] and "What is x?" in m[1]["content"]
 
 

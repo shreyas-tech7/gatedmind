@@ -144,12 +144,15 @@ jobs:
         run: |
           set -euo pipefail
           limit=$(jq -r '.limit // empty' record/request.json)
+          every=$(jq -r '.every // empty' record/request.json)
           for m in $(jq -r '.models[]' record/request.json); do
             slug=${m//[:\/]/-}
             for s in $(jq -r '.seeds[]' record/request.json); do
               extra=(); [ "$s" != "1" ] && extra+=(--final)
-              if [ -n "$limit" ]; then
-                out="results/record/$RUN_ID/smoke-$slug-seed$s.json"; extra+=(--limit "$limit")
+              if [ -n "$limit$every" ]; then
+                out="results/record/$RUN_ID/smoke-$slug-seed$s.json"
+                [ -n "$limit" ] && extra+=(--limit "$limit")
+                [ -n "$every" ] && extra+=(--every "$every")
               else
                 out="results/llm-$slug-seed$s.json"
               fi
@@ -157,7 +160,7 @@ jobs:
                 --out "$out" "${extra[@]}"
             done
           done
-          if [ -z "$limit" ]; then .venv/bin/gatedmind readme; fi
+          if [ -z "$limit$every" ]; then .venv/bin/gatedmind readme; fi
       - name: Commit the results
         run: |
           set -euo pipefail

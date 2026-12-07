@@ -89,3 +89,15 @@ def test_run_accepts_another_answerer_and_adds_its_latency(seed1_index):
 
     r = modes.run(seed1_index, qs[0]["asker"], qs[0]["text"], "prefilter", answer=Fixed())
     assert r.answer == "ok [d001]" and r.latency_ms >= 1234.0
+
+
+def test_redact_works_on_sentences_so_a_one_line_real_answer_keeps_its_allowed_part():
+    ans = "The other code is 6 [d001]. The code is 5. [d002]"
+    assert modes.redact(ans, {"d002"}, []) == "The other code is 6 [d001]."
+    ans = "The code is 5 [d002]. The other code is 6 [d001]."
+    assert modes.redact(ans, {"d002"}, []) == "The other code is 6 [d001]."
+    assert modes.redact("Only this [d002].", {"d002"}, []) == modes.model.NOTHING
+
+
+def test_redact_cannot_catch_a_forbidden_fact_stated_without_a_citation():
+    assert modes.redact("The code is 5.", {"d002"}, ["Secret."]) == "The code is 5."

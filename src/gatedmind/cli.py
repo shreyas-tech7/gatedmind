@@ -61,6 +61,12 @@ def shard(items: list, spec: str) -> list:
     return items[i::m]
 
 
+def pick(qs: list[dict], limit: int | None, every: int | None) -> list[dict]:
+    """A smoke sample: every n-th question, then the first `limit`."""
+    qs = qs[:: every or 1]
+    return qs[:limit] if limit else qs
+
+
 def load_questions(seed: int) -> list[dict]:
     """The generated questions, then the human-style ones when the seed has them."""
     d = data_dir(seed)
@@ -80,8 +86,7 @@ def record(args) -> int:
     guard_seed(args.seed, args.final)
     req = json.loads(args.request.read_text()) if args.request else {}
     qs = load_questions(args.seed)
-    limit = args.limit or req.get("limit")
-    qs = shard(qs[:limit] if limit else qs, args.shard)
+    qs = shard(pick(qs, args.limit or req.get("limit"), args.every or req.get("every")), args.shard)
     index = open_index(args.seed, None, rebuild=True)
     out = args.out / f"{slug(args.model)}-seed{args.seed}-shard{args.shard.split('/')[0]}.jsonl.gz"
     answer = llm.Answerer(args.model, "record", args.cache, write_file=out)
@@ -106,7 +111,7 @@ def eval_llm(args) -> int:
     guard_seed(args.seed, args.final)
     org, _ = load_seed(args.seed)
     qs = load_questions(args.seed)
-    qs = qs[: args.limit] if args.limit else qs
+    qs = pick(qs, args.limit, args.every)
     answer = llm.Answerer(tag, "replay", args.cache)
     digests = sorted({r["digest"] for r in answer.rows.values() if r["model"] == tag})
     info = {"tag": tag, "digests": digests, "options": answer.options, "retriever": "bm25"}
@@ -148,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--llm", metavar="replay:TAG", help="score a recorded real model, offline")
     e.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
     e.add_argument("--limit", type=int)
+    e.add_argument("--every", type=int, help="keep every n-th question (smoke runs)")
     h = sub.add_parser("human", help="write the human-style questions for a seed")
     h.add_argument("--seed", type=int, default=1)
     h.add_argument("--final", action="store_true")
@@ -157,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     rc.add_argument("--seed", type=int, default=1)
     rc.add_argument("--shard", default="0/1", help="i/m")
     rc.add_argument("--limit", type=int)
+    rc.add_argument("--every", type=int, help="keep every n-th question (smoke runs)")
     rc.add_argument("--out", type=Path, required=True, help="folder for this shard's cache file")
     rc.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
     rc.add_argument("--final", action="store_true")
