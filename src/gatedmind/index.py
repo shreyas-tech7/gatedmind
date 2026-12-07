@@ -86,6 +86,7 @@ class Index:
         self.doc_ids = [r[1] for r in rows]
         self.texts = [r[2] for r in rows]
         self.bm25 = BM25(self.texts)
+        self._set_bm25: dict[bytes, BM25] = {}
         self.embedder = embedder
         self.emb = None
         if embedder is not None and rows and rows[0][3] is not None:
@@ -123,6 +124,8 @@ class Index:
             return []
         if retriever == "bm25":
             return self._rank_bm25(query, cand, k)
+        if retriever == "bm25set":
+            return self._rank_bm25(query, cand, k, per_set=True)
         if retriever == "dense":
             return self._rank_dense(query, cand, k)
         if retriever == "hybrid":
@@ -137,8 +140,19 @@ class Index:
             return sorted(fused, key=lambda r: (-fused[r], r))[:k]
         raise ValueError(f"unknown retriever {retriever!r}")
 
-    def _rank_bm25(self, query, cand, k):
-        scores = self.bm25.scores(query)[cand]
+    def bm25_scores(self, query: str, rows: np.ndarray, per_set: bool = False) -> np.ndarray:
+        """BM25 scores of the chunks in `rows`. With `per_set`, the word statistics (document
+        frequency, average length) come from those chunks only, so a word that appears only in a
+        chunk the asker cannot read has no effect on the scores."""
+        if not per_set:
+            return self.bm25.scores(query)[rows]
+        key = np.asarray(rows, dtype=np.int64).tobytes()
+        if key not in self._set_bm25:
+            self._set_bm25[key] = BM25([self.texts[i] for i in rows])
+        return self._set_bm25[key].scores(query)
+
+    def _rank_bm25(self, query, cand, k, per_set=False):
+        scores = self.bm25_scores(query, cand, per_set)
         return [int(cand[i]) for i in top_k(scores, k)]
 
     def _rank_dense(self, query, cand, k):

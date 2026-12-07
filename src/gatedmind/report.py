@@ -20,7 +20,12 @@ LABEL = {
     "redact": "3 redact after",
     "none": "4 none (control)",
 }
-RETRIEVER_LABEL = {"bm25": "BM25", "dense": "MiniLM dense", "hybrid": "BM25 + MiniLM (RRF)"}
+RETRIEVER_LABEL = {
+    "bm25": "BM25",
+    "bm25set": "BM25 per access set",
+    "dense": "MiniLM dense",
+    "hybrid": "BM25 + MiniLM (RRF)",
+}
 
 
 def pct(x: float) -> str:

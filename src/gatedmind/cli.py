@@ -75,7 +75,7 @@ def load_questions(seed: int) -> list[dict]:
     return qs + (qmod.load(human) if human.exists() else [])
 
 
-RETRIEVER_EMBEDDER = {"bm25": None, "dense": "minilm", "hybrid": "minilm"}
+RETRIEVER_EMBEDDER = {"bm25": None, "bm25set": None, "dense": "minilm", "hybrid": "minilm"}
 
 
 def slug(tag: str) -> str:

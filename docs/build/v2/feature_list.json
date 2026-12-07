@@ -151,7 +151,7 @@
   "steps": [
    "pytest tests/test_human_questions.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "P03",
@@ -201,7 +201,7 @@
   "steps": [
    "pytest tests/test_bm25_sets.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "P08",
