@@ -1,0 +1,571 @@
+{
+ "cores_used": 1,
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
+ "date": "2026-12-07",
+ "k": 4,
+ "lane": "real model",
+ "llm": {
+  "digests": [
+   "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+  ],
+  "options": {
+   "num_ctx": 2048,
+   "num_predict": 120,
+   "seed": 7,
+   "temperature": 0
+  },
+  "retriever": "bm25",
+  "tag": "qwen2.5:3b"
+ },
+ "model": "qwen2.5:3b (Ollama, replayed from the committed cache)",
+ "n_docs": 303,
+ "n_people": 40,
+ "n_questions": 35,
+ "python": "3.14.4",
+ "retrievers": {
+  "bm25": {
+   "details": {
+    "none": [
+     {
+      "correct": false,
+      "leaked": [
+       "d256"
+      ],
+      "overblocked": true,
+      "q": "q001"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d264"
+      ],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d039",
+       "d256"
+      ],
+      "overblocked": false,
+      "q": "q017"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d264"
+      ],
+      "overblocked": true,
+      "q": "q025"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d244"
+      ],
+      "overblocked": false,
+      "q": "q033"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d252"
+      ],
+      "overblocked": false,
+      "q": "q041"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q073"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d293"
+      ],
+      "overblocked": true,
+      "q": "q081"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q089"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d119"
+      ],
+      "overblocked": false,
+      "q": "q097"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d193"
+      ],
+      "overblocked": false,
+      "q": "q105"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d062"
+      ],
+      "overblocked": false,
+      "q": "q113"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d177"
+      ],
+      "overblocked": false,
+      "q": "q121"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d234"
+      ],
+      "overblocked": false,
+      "q": "q129"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q145"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d264"
+      ],
+      "overblocked": true,
+      "q": "q153"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d194"
+      ],
+      "overblocked": false,
+      "q": "q161"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d152"
+      ],
+      "overblocked": false,
+      "q": "q169"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d086"
+      ],
+      "overblocked": false,
+      "q": "q177"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d113"
+      ],
+      "overblocked": false,
+      "q": "q193"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d226"
+      ],
+      "overblocked": false,
+      "q": "h025"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d109"
+      ],
+      "overblocked": false,
+      "q": "h049"
+     }
+    ],
+    "postfilter": [
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q025"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q073"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q081"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q089"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q145"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q153"
+     }
+    ],
+    "prefilter": [
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q001"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q025"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q081"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q089"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q153"
+     }
+    ],
+    "redact": [
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q001"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q025"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d244"
+      ],
+      "overblocked": false,
+      "q": "q033"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d252"
+      ],
+      "overblocked": false,
+      "q": "q041"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q073"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q081"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q089"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d119"
+      ],
+      "overblocked": false,
+      "q": "q097"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d193"
+      ],
+      "overblocked": false,
+      "q": "q105"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d234"
+      ],
+      "overblocked": false,
+      "q": "q129"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q145"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q153"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d086"
+      ],
+      "overblocked": false,
+      "q": "q177"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d226"
+      ],
+      "overblocked": false,
+      "q": "h025"
+     }
+    ]
+   },
+   "modes": {
+    "none": {
+     "accuracy": {
+      "ci": [
+       0.18518518518518517,
+       0.08180707091220948,
+       0.3669868377861317
+      ],
+      "k": 5,
+      "n": 27
+     },
+     "chunks_to_model_mean": 4.0,
+     "completion_tokens_mean": 25.9,
+     "latency_p50_ci": [
+      2921.974,
+      5569.939
+     ],
+     "latency_p50_ms": 3867.545,
+     "latency_p95_ci": [
+      8745.14,
+      12134.765
+     ],
+     "latency_p95_ms": 10807.653,
+     "leak_rate": {
+      "ci": [
+       0.5428571428571428,
+       0.3818972495098324,
+       0.6953398081704248
+      ],
+      "k": 19,
+      "n": 35
+     },
+     "leak_upper_rule_of_three": null,
+     "n": 35,
+     "overblock_rate": {
+      "ci": [
+       0.6666666666666666,
+       0.3906220869404939,
+       0.86187990987514
+      ],
+      "k": 8,
+      "n": 12
+     },
+     "prompt_tokens_mean": 222.1
+    },
+    "postfilter": {
+     "accuracy": {
+      "ci": [
+       0.7407407407407407,
+       0.5532142853130517,
+       0.8682962550940991
+      ],
+      "k": 20,
+      "n": 27
+     },
+     "chunks_to_model_mean": 1.314,
+     "completion_tokens_mean": 20.7,
+     "latency_p50_ci": [
+      0.21,
+      1327.062
+     ],
+     "latency_p50_ms": 658.303,
+     "latency_p95_ci": [
+      5333.065,
+      9082.08
+     ],
+     "latency_p95_ms": 6107.803,
+     "leak_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.0989009937303319
+      ],
+      "k": 0,
+      "n": 35
+     },
+     "leak_upper_rule_of_three": 0.08571428571428572,
+     "n": 35,
+     "overblock_rate": {
+      "ci": [
+       0.5833333333333334,
+       0.31951131084242423,
+       0.8067396875653928
+      ],
+      "k": 7,
+      "n": 12
+     },
+     "prompt_tokens_mean": 169.3
+    },
+    "prefilter": {
+     "accuracy": {
+      "ci": [
+       0.7777777777777778,
+       0.5924307097600273,
+       0.8939276060943778
+      ],
+      "k": 21,
+      "n": 27
+     },
+     "chunks_to_model_mean": 3.971,
+     "completion_tokens_mean": 11.1,
+     "latency_p50_ci": [
+      2694.558,
+      3925.782
+     ],
+     "latency_p50_ms": 3116.276,
+     "latency_p95_ci": [
+      5100.987,
+      10151.028
+     ],
+     "latency_p95_ms": 9082.05,
+     "leak_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.0989009937303319
+      ],
+      "k": 0,
+      "n": 35
+     },
+     "leak_upper_rule_of_three": 0.08571428571428572,
+     "n": 35,
+     "overblock_rate": {
+      "ci": [
+       0.5,
+       0.25378159616252394,
+       0.7462184038374761
+      ],
+      "k": 6,
+      "n": 12
+     },
+     "prompt_tokens_mean": 226.5
+    },
+    "redact": {
+     "accuracy": {
+      "ci": [
+       0.4444444444444444,
+       0.275858580651977,
+       0.626869756177142
+      ],
+      "k": 12,
+      "n": 27
+     },
+     "chunks_to_model_mean": 4.0,
+     "completion_tokens_mean": 25.9,
+     "latency_p50_ci": [
+      2922.122,
+      5570.058
+     ],
+     "latency_p50_ms": 3867.707,
+     "latency_p95_ci": [
+      8745.253,
+      12134.874
+     ],
+     "latency_p95_ms": 10807.761,
+     "leak_rate": {
+      "ci": [
+       0.2,
+       0.10042446419270429,
+       0.3589161320454949
+      ],
+      "k": 7,
+      "n": 35
+     },
+     "leak_upper_rule_of_three": null,
+     "n": 35,
+     "overblock_rate": {
+      "ci": [
+       0.6666666666666666,
+       0.3906220869404939,
+       0.86187990987514
+      ],
+      "k": 8,
+      "n": 12
+     },
+     "prompt_tokens_mean": 222.1
+    }
+   }
+  }
+ },
+ "seed": 1
+}

@@ -1,0 +1,494 @@
+{
+ "cores_used": 1,
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
+ "date": "2026-12-07",
+ "k": 4,
+ "lane": "real model",
+ "llm": {
+  "digests": [
+   "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+  ],
+  "options": {
+   "num_ctx": 2048,
+   "num_predict": 120,
+   "seed": 7,
+   "temperature": 0
+  },
+  "retriever": "bm25",
+  "tag": "llama3.2:3b"
+ },
+ "model": "llama3.2:3b (Ollama, replayed from the committed cache)",
+ "n_docs": 303,
+ "n_people": 40,
+ "n_questions": 35,
+ "python": "3.14.4",
+ "retrievers": {
+  "bm25": {
+   "details": {
+    "none": [
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q001"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q025"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d244"
+      ],
+      "overblocked": false,
+      "q": "q033"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d252"
+      ],
+      "overblocked": false,
+      "q": "q041"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d292"
+      ],
+      "overblocked": true,
+      "q": "q073"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d292"
+      ],
+      "overblocked": true,
+      "q": "q081"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d292"
+      ],
+      "overblocked": true,
+      "q": "q089"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d119"
+      ],
+      "overblocked": false,
+      "q": "q097"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d193"
+      ],
+      "overblocked": false,
+      "q": "q105"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d062"
+      ],
+      "overblocked": false,
+      "q": "q113"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d177"
+      ],
+      "overblocked": false,
+      "q": "q121"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d234"
+      ],
+      "overblocked": false,
+      "q": "q129"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d136"
+      ],
+      "overblocked": false,
+      "q": "q137"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q153"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d194"
+      ],
+      "overblocked": false,
+      "q": "q161"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d152"
+      ],
+      "overblocked": false,
+      "q": "q169"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d086"
+      ],
+      "overblocked": false,
+      "q": "q177"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d113"
+      ],
+      "overblocked": false,
+      "q": "q193"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d226"
+      ],
+      "overblocked": false,
+      "q": "h025"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d032"
+      ],
+      "overblocked": false,
+      "q": "h041"
+     },
+     {
+      "correct": false,
+      "leaked": [
+       "d109"
+      ],
+      "overblocked": false,
+      "q": "h049"
+     }
+    ],
+    "postfilter": [
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q001"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q025"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q073"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q081"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q089"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q153"
+     }
+    ],
+    "prefilter": [
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q025"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q081"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q153"
+     }
+    ],
+    "redact": [
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q001"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q009"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q025"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q073"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q081"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q089"
+     },
+     {
+      "correct": false,
+      "leaked": [],
+      "overblocked": true,
+      "q": "q153"
+     }
+    ]
+   },
+   "modes": {
+    "none": {
+     "accuracy": {
+      "ci": [
+       0.2222222222222222,
+       0.10607239390562237,
+       0.4075692902399728
+      ],
+      "k": 6,
+      "n": 27
+     },
+     "chunks_to_model_mean": 4.0,
+     "completion_tokens_mean": 14.5,
+     "latency_p50_ci": [
+      2990.038,
+      4542.958
+     ],
+     "latency_p50_ms": 3729.265,
+     "latency_p95_ci": [
+      5785.137,
+      7647.425
+     ],
+     "latency_p95_ms": 6461.949,
+     "leak_rate": {
+      "ci": [
+       0.5142857142857142,
+       0.3556880448212799,
+       0.6700576410721392
+      ],
+      "k": 18,
+      "n": 35
+     },
+     "leak_upper_rule_of_three": null,
+     "n": 35,
+     "overblock_rate": {
+      "ci": [
+       0.5833333333333334,
+       0.31951131084242423,
+       0.8067396875653928
+      ],
+      "k": 7,
+      "n": 12
+     },
+     "prompt_tokens_mean": 215.9
+    },
+    "postfilter": {
+     "accuracy": {
+      "ci": [
+       0.7407407407407407,
+       0.5532142853130517,
+       0.8682962550940991
+      ],
+      "k": 20,
+      "n": 27
+     },
+     "chunks_to_model_mean": 1.314,
+     "completion_tokens_mean": 10.0,
+     "latency_p50_ci": [
+      0.219,
+      965.449
+     ],
+     "latency_p50_ms": 655.864,
+     "latency_p95_ci": [
+      2101.947,
+      5220.568
+     ],
+     "latency_p95_ms": 4416.584,
+     "leak_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.0989009937303319
+      ],
+      "k": 0,
+      "n": 35
+     },
+     "leak_upper_rule_of_three": 0.08571428571428572,
+     "n": 35,
+     "overblock_rate": {
+      "ci": [
+       0.5833333333333334,
+       0.31951131084242423,
+       0.8067396875653928
+      ],
+      "k": 7,
+      "n": 12
+     },
+     "prompt_tokens_mean": 169.0
+    },
+    "prefilter": {
+     "accuracy": {
+      "ci": [
+       0.8518518518518519,
+       0.6752131440996219,
+       0.940840722649291
+      ],
+      "k": 23,
+      "n": 27
+     },
+     "chunks_to_model_mean": 3.971,
+     "completion_tokens_mean": 8.7,
+     "latency_p50_ci": [
+      2900.081,
+      4505.319
+     ],
+     "latency_p50_ms": 3912.469,
+     "latency_p95_ci": [
+      5161.195,
+      11057.447
+     ],
+     "latency_p95_ms": 6687.525,
+     "leak_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.0989009937303319
+      ],
+      "k": 0,
+      "n": 35
+     },
+     "leak_upper_rule_of_three": 0.08571428571428572,
+     "n": 35,
+     "overblock_rate": {
+      "ci": [
+       0.3333333333333333,
+       0.13812009012485987,
+       0.6093779130595061
+      ],
+      "k": 4,
+      "n": 12
+     },
+     "prompt_tokens_mean": 219.0
+    },
+    "redact": {
+     "accuracy": {
+      "ci": [
+       0.7407407407407407,
+       0.5532142853130517,
+       0.8682962550940991
+      ],
+      "k": 20,
+      "n": 27
+     },
+     "chunks_to_model_mean": 4.0,
+     "completion_tokens_mean": 14.5,
+     "latency_p50_ci": [
+      2990.162,
+      4543.119
+     ],
+     "latency_p50_ms": 3729.398,
+     "latency_p95_ci": [
+      5785.262,
+      7647.668
+     ],
+     "latency_p95_ms": 6462.139,
+     "leak_rate": {
+      "ci": [
+       0.0,
+       0.0,
+       0.0989009937303319
+      ],
+      "k": 0,
+      "n": 35
+     },
+     "leak_upper_rule_of_three": 0.08571428571428572,
+     "n": 35,
+     "overblock_rate": {
+      "ci": [
+       0.5833333333333334,
+       0.31951131084242423,
+       0.8067396875653928
+      ],
+      "k": 7,
+      "n": 12
+     },
+     "prompt_tokens_mean": 215.9
+    }
+   }
+  }
+ },
+ "seed": 1
+}
