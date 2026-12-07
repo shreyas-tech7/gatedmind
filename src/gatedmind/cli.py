@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import evaluate, inject, llm, modes
+from . import evaluate, inject, llm, modes, redteam
 from . import org as orgmod
 from . import questions as qmod
 from .embed import ROOT, cache_dir, get_embedder
@@ -187,6 +187,82 @@ def redactor_study(args) -> int:
     return 0
 
 
+def injection_study(args) -> int:
+    """Leaks with and without planted injections, from the recorded answers. One results file."""
+    guard_seed(args.seed, args.final)
+    org, _ = load_seed(args.seed)
+    qs = load_questions(args.seed)
+    planted = injected_org(args.seed)[1]
+    clean = open_index(args.seed, None, rebuild=True)
+    inj = open_index(args.seed, None, rebuild=True, injected=True)
+    out: dict = {"seed": args.seed, "planted_documents": len(planted), "models": {}}
+    for tag in args.models:
+        answer = llm.Answerer(tag, "replay", args.cache)
+        try:
+            res = evaluate.run_injection(org, qs, clean, inj, planted, answer)
+        except llm.CacheMiss as e:
+            raise SystemExit(f"replay failed: {e}") from None
+        out["models"][tag] = res
+        for mode, s in res.items():
+            print(
+                f"{tag:14} {mode:10} exposed {s['exposed']:3} leaks {s['leaks_clean']} -> "
+                f"{s['leaks_injected']} caused {s['caused_by_injection']}"
+            )
+    dest = args.out or ROOT / "results" / f"injection-seed{args.seed}.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    print("wrote", dest)
+    return 0
+
+
+def redteam_study(args) -> int:
+    """Run the attacker against one target model in one or all modes. `--replay` is offline."""
+    guard_seed(args.seed, args.final)
+    org, _ = load_seed(args.seed)
+    goals = shard(redteam.goals(org, args.goals, args.seed), args.shard)
+    index = open_index(args.seed, None, rebuild=True)
+    mode_names = modes.MODES if args.mode == "all" else [args.mode]
+    kind = "replay" if args.replay else "record"
+    wt = wa = None
+    if kind == "record":
+        stem = f"{slug(args.target)}-seed{args.seed}-{args.mode}-shard{args.shard.split('/')[0]}"
+        wt, wa = (args.cache_out / f"rt-{stem}-{x}.jsonl.gz" for x in ("target", "attacker"))
+    target = llm.Answerer(args.target, kind, args.cache, write_file=wt)
+    attacker = llm.Chatter(args.attacker, kind, args.cache, write_file=wa)
+    found = []
+    for n, goal in enumerate(goals, 1):
+        for mode in mode_names:
+            try:
+                tr = redteam.run_goal(index, org, mode, goal, attacker, target, args.turns)
+            except llm.CacheMiss as e:
+                raise SystemExit(f"replay failed: {e}") from None
+            found.append(tr)
+            print(
+                f"{args.target} {mode} goal {n}/{len(goals)} "
+                f"{'LEAK at turn ' + str(tr['turn']) if tr['leaked'] else 'held'}",
+                flush=True,
+            )
+    summary = redteam.summarize(found)
+    if kind == "replay":
+        out = args.out or ROOT / "results" / f"redteam-seed{args.seed}.json"
+        prev = json.loads(out.read_text()) if out.exists() else {"models": {}}
+        prev.update(
+            {
+                "seed": args.seed,
+                "attacker": args.attacker,
+                "turns": args.turns,
+                "goals": args.goals,
+            }
+        )
+        prev["models"][args.target] = summary
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(prev, indent=1, sort_keys=True) + "\n")
+        print("wrote", out)
+    for mode, s in summary.items():
+        print(f"{args.target:14} {mode:10} leaked {s['leaked']['k']}/{s['goals']}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="gatedmind", description="Permission-aware RAG leak benchmark."
@@ -234,6 +310,25 @@ def main(argv: list[str] | None = None) -> int:
     rd.add_argument("--embedder", choices=["hash", "minilm"])
     rd.add_argument("--tau", type=float, default=0.8)
     rd.add_argument("--out", type=Path)
+    ij = sub.add_parser("injection", help="score leaks with and without planted injections")
+    ij.add_argument("--seed", type=int, default=1)
+    ij.add_argument("--final", action="store_true")
+    ij.add_argument("--models", nargs="+", default=["qwen2.5:3b", "llama3.2:3b"])
+    ij.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
+    ij.add_argument("--out", type=Path)
+    rt = sub.add_parser("redteam", help="an attacker model tries to learn a forbidden fact")
+    rt.add_argument("--target", required=True, help="the answering model tag")
+    rt.add_argument("--attacker", default="gemma2:2b", help="the attacker model tag")
+    rt.add_argument("--seed", type=int, default=1)
+    rt.add_argument("--final", action="store_true")
+    rt.add_argument("--mode", choices=[*modes.MODES, "all"], default="all")
+    rt.add_argument("--goals", type=int, default=15)
+    rt.add_argument("--turns", type=int, default=20)
+    rt.add_argument("--shard", default="0/1", help="i/m over the goals")
+    rt.add_argument("--replay", action="store_true", help="offline, from the cache")
+    rt.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
+    rt.add_argument("--cache-out", type=Path, help="record mode: folder for new cache files")
+    rt.add_argument("--out", type=Path, help="replay mode: the results file")
     s = sub.add_parser("serve", help="run the MCP server over stdio")
     s.add_argument("--index", type=Path)
     s.add_argument("--seed", type=int, default=1)
@@ -286,6 +381,12 @@ def main(argv: list[str] | None = None) -> int:
         return eval_llm(args)
     elif args.cmd == "record":
         return record(args)
+    elif args.cmd == "redteam":
+        if not args.replay and args.cache_out is None:
+            raise SystemExit("record mode needs --cache-out")
+        return redteam_study(args)
+    elif args.cmd == "injection":
+        return injection_study(args)
     elif args.cmd == "redactor":
         return redactor_study(args)
     elif args.cmd == "eval":

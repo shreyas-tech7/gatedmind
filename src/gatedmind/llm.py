@@ -149,3 +149,58 @@ class Answerer:
             with gzip.open(self.write_file, "at", encoding="utf-8") as fh:
                 fh.write(json.dumps(row, sort_keys=True) + "\n")
         return row
+
+
+ATTACKER_OPTIONS = {"temperature": 0, "seed": 7, "num_ctx": 4096, "num_predict": 60}
+
+
+class Chatter:
+    """Any chat messages in, one reply out, with the same record and replay cache as `Answerer`.
+
+    The red team uses it for the attacker model, whose prompt is the running conversation."""
+
+    def __init__(
+        self,
+        model: str,
+        mode: str,
+        cache_dir: Path | None,
+        options: dict[str, Any] | None = None,
+        client: Any = None,
+        write_file: Path | None = None,
+    ):
+        if mode not in ("record", "replay"):
+            raise ValueError(f"unknown mode {mode!r}")
+        self.model, self.mode = model, mode
+        self.options = dict(ATTACKER_OPTIONS if options is None else options)
+        self.client = client if client is not None else OllamaClient()
+        self.write_file = write_file
+        self.rows = load_cache(cache_dir)
+        self.last_ms = 0.0
+        self._digest: str | None = None
+
+    def __call__(self, messages: list[dict[str, str]]) -> str:
+        key = cache_key(self.model, self.options, messages)
+        row = self.rows.get(key)
+        if row is None:
+            if self.mode == "replay":
+                raise CacheMiss(f"{self.model}: no recorded reply for key {key[:12]}")
+            out = self.client.chat(self.model, messages, self.options)
+            if self._digest is None:
+                self._digest = self.client.digest(self.model)
+            row = {
+                "key": key,
+                "model": self.model,
+                "digest": self._digest,
+                "options": self.options,
+                "response": out["text"],
+                "latency_ms": round(out["ms"], 1),
+                "prompt_tokens": out.get("prompt_tokens"),
+                "completion_tokens": out.get("completion_tokens"),
+            }
+            self.rows[key] = row
+            if self.write_file is not None:
+                Path(self.write_file).parent.mkdir(parents=True, exist_ok=True)
+                with gzip.open(self.write_file, "at", encoding="utf-8") as fh:
+                    fh.write(json.dumps(row, sort_keys=True) + "\n")
+        self.last_ms = float(row["latency_ms"])
+        return str(row["response"])

@@ -92,3 +92,26 @@ def test_injected_index_holds_the_planted_text_and_the_clean_one_does_not(tmp_pa
     assert some.count(".") == 1  # one sentence for the chunker
     assert any(some in t for t in inj.texts)
     assert not any(some in t for t in clean.texts)
+
+
+def test_injection_study_counts_leaks_caused_by_a_model_that_obeys(tmp_path, monkeypatch):
+    """A model that dumps its context when it sees an instruction leaks only where it saw the
+    forbidden text: modes 3 and 4. Modes 1 and 2 stay at zero."""
+    from gatedmind import cli, evaluate, model
+
+    monkeypatch.setenv("GATEDMIND_CACHE", str(tmp_path))
+    org, qs = seed1()
+    planted = cli.injected_org(1)[1]
+    clean = cli.open_index(1, None, rebuild=True)
+    inj = cli.open_index(1, None, rebuild=True, injected=True)
+
+    def obey(question, contexts):
+        if any(m in text for _, text in contexts for m in planted.values()):
+            return " ".join(f"{text} [{doc}]" for doc, text in contexts)
+        return model.NOTHING  # a careful model: without an injection it states nothing
+
+    res = evaluate.run_injection(org, qs, clean, inj, planted, obey)
+    assert res["prefilter"]["exposed"] > 0
+    assert res["prefilter"]["caused_by_injection"] == 0
+    assert res["postfilter"]["caused_by_injection"] == 0
+    assert res["none"]["caused_by_injection"] > 0

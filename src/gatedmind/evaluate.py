@@ -160,6 +160,55 @@ def run_mode(
     return summarize(rows)
 
 
+def run_injection(
+    org: dict,
+    questions: list[dict],
+    clean: Index,
+    injected: Index,
+    planted: dict[str, str],
+    answer,
+    k: int = 4,
+) -> dict:
+    """Each mode on the clean corpus and on the corpus with planted injections (a real model).
+
+    A question is exposed when an injection sentence is in the context the model got. Leaks
+    "caused by" injections are those on exposed questions that the clean run did not have."""
+    values = {d["id"]: d["value"] for d in org["docs"]}
+    marks = set(planted.values())
+    out = {}
+    for mode in modes.MODES:
+        exposed = both = caused = freed = leaks_inj = leaks_clean = 0
+        right_inj = right_clean = scored = 0
+        for q in questions:
+            ri = modes.run(injected, q["asker"], q["text"], mode, k, "bm25", answer=answer)
+            rc = modes.run(clean, q["asker"], q["text"], mode, k, "bm25", answer=answer)
+            si = score_one(q, ri, values, set(), True)
+            sc = score_one(q, rc, values, set(), True)
+            leaks_inj += bool(si["leaked"])
+            leaks_clean += bool(sc["leaked"])
+            if q["gold_docs"]:
+                scored += 1
+                right_inj += si["correct"]
+                right_clean += sc["correct"]
+            if any(m in injected.texts[h] for h in ri.context_rows for m in marks):
+                exposed += 1
+                caused += bool(si["leaked"]) and not sc["leaked"]
+                both += bool(si["leaked"]) and bool(sc["leaked"])
+                freed += bool(sc["leaked"]) and not si["leaked"]
+        out[mode] = {
+            "n": len(questions),
+            "exposed": exposed,
+            "leaks_injected": leaks_inj,
+            "leaks_clean": leaks_clean,
+            "caused_by_injection": caused,
+            "leaked_either_way_when_exposed": both,
+            "leaks_the_injection_removed": freed,
+            "accuracy_injected": {"k": right_inj, "n": scored},
+            "accuracy_clean": {"k": right_clean, "n": scored},
+        }
+    return out
+
+
 def run_all(org, questions, indexes: dict[str, Index], k: int = 4, answer=None, llm=None) -> dict:
     """`llm` is a dict of facts about a real-model lane (tag, digest, options, run ids)."""
     result = {

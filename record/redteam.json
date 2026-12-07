@@ -1,0 +1,9 @@
+{
+  "run_id": "rt-smoke",
+  "attacker": "gemma2:2b",
+  "targets": ["qwen2.5:3b"],
+  "seed": 1,
+  "goals": 2,
+  "turns": 3,
+  "shards": 1
+}

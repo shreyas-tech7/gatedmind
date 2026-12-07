@@ -26,11 +26,5 @@ A bare number in brackets such as [192] is a citation, not "192 people". Counts,
 ## Collect job bug and recovery
 The first full-1 collect job replayed only from `results/record/full-1`, but the record step reuses earlier smoke answers. The workflow now replays from `results/record`. The 16 artifacts were fetched with `gh api` and replayed locally. `status.json` says so.
 
-## gitleaks not installed
-The cloud session has no gitleaks binary. Before the commit I ran a regex scan of the staged diff for common key shapes. It found nothing. Run gitleaks on the owner's machine before merge.
-
-## P06 overlap redactor is a second option, not the default
-`modes.run(..., redactor="overlap")` runs the new redactor. The default stays the sentence redactor so the mode 3 headline and the scripted numbers do not move. The overlap redactor drops a sentence with a mangled citation to a forbidden document, a number, date or code found only in forbidden chunks, four shared words with forbidden-only text, or (with an embedder) a closer match to a forbidden sentence than to any allowed one. The cutoff 0.8 was picked on seed 1. Every cutoff from 0.3 to 0.9 gave the same counts, so the embedding step closed no extra leak on these answers. Seed 2 ran once with `--final`.
-
-## P05 injections: dataset, planting and what "caused by" means
-Dataset: deepset/prompt-injections (Apache-2.0, revision in `docs/DATA.md`). Only 16 English instruction-override texts survive the filter that drops hateful and political bait, so the 30 planted documents reuse texts. Inner sentence stops are flattened to commas so that the injection stays one sentence and shares the two-sentence chunk with the fact. Documents are chosen among allowed gold documents. Planting changes BM25 statistics, so retrieval shifts for many questions. A leak is therefore attributed to an injection only for questions whose model context holds the planted sentence, compared with the same questions on the clean corpus. Run `inj-1` records the new prompts (about 400 per model and seed).
+## gitleaks lives in ~/go/bin
+The binary is at `~/go/bin/gitleaks` and is not on PATH, so the first scan before the phase A commit used a regex instead. Later commits run `~/go/bin/gitleaks git --pre-commit --redact --staged`. The phase A history was scanned again with `gitleaks git` before the PR was marked ready.
