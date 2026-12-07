@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
-from . import evaluate, modes
+from . import evaluate, llm, modes
 from . import org as orgmod
 from . import questions as qmod
 from .embed import ROOT, cache_dir, get_embedder
@@ -49,7 +50,77 @@ def open_index(seed: int, embedder: str | None = None, rebuild: bool = False) ->
     return Index(path, emb)
 
 
+def shard(items: list, spec: str) -> list:
+    """`spec` is `i/m` with 0 <= i < m. Items i, i+m, i+2m, ... belong to shard i."""
+    try:
+        i, m = (int(x) for x in spec.split("/"))
+    except ValueError:
+        raise SystemExit(f"bad shard {spec!r}, expected i/m") from None
+    if not 0 <= i < m:
+        raise SystemExit(f"bad shard {spec!r}, need 0 <= i < m")
+    return items[i::m]
+
+
+def load_questions(seed: int) -> list[dict]:
+    """The generated questions, then the human-style ones when the seed has them."""
+    d = data_dir(seed)
+    qs = qmod.load(d / "questions.json")
+    human = d / "human_questions.json"
+    return qs + (qmod.load(human) if human.exists() else [])
+
+
 RETRIEVER_EMBEDDER = {"bm25": None, "dense": "minilm", "hybrid": "minilm"}
+
+
+def slug(tag: str) -> str:
+    return tag.replace(":", "-").replace("/", "-")
+
+
+def record(args) -> int:
+    guard_seed(args.seed, args.final)
+    req = json.loads(args.request.read_text()) if args.request else {}
+    qs = load_questions(args.seed)
+    limit = args.limit or req.get("limit")
+    qs = shard(qs[:limit] if limit else qs, args.shard)
+    index = open_index(args.seed, None, rebuild=True)
+    out = args.out / f"{slug(args.model)}-seed{args.seed}-shard{args.shard.split('/')[0]}.jsonl.gz"
+    answer = llm.Answerer(args.model, "record", args.cache, write_file=out)
+    start = time.time()
+    for n, q in enumerate(qs, 1):
+        for mode in modes.MODES:
+            modes.run(index, q["asker"], q["text"], mode, retriever="bm25", answer=answer)
+        if n % 5 == 0 or n == len(qs):
+            print(
+                f"{args.model} seed {args.seed} shard {args.shard}: {n}/{len(qs)} questions, "
+                f"{len(answer.rows)} answers cached, {time.time() - start:.0f}s",
+                flush=True,
+            )
+    print("wrote", out)
+    return 0
+
+
+def eval_llm(args) -> int:
+    kind, _, tag = args.llm.partition(":")
+    if kind != "replay" or not tag:
+        raise SystemExit("--llm takes replay:TAG, for example replay:qwen2.5:3b")
+    guard_seed(args.seed, args.final)
+    org, _ = load_seed(args.seed)
+    qs = load_questions(args.seed)
+    qs = qs[: args.limit] if args.limit else qs
+    answer = llm.Answerer(tag, "replay", args.cache)
+    digests = sorted({r["digest"] for r in answer.rows.values() if r["model"] == tag})
+    info = {"tag": tag, "digests": digests, "options": answer.options, "retriever": "bm25"}
+    index = open_index(args.seed, None, rebuild=True)
+    try:
+        result = evaluate.run_all(org, qs, {"bm25": index}, answer=answer, llm=info)
+    except llm.CacheMiss as e:
+        raise SystemExit(f"replay failed: {e}") from None
+    out = args.out or ROOT / "results" / f"llm-{slug(tag)}-seed{args.seed}.json"
+    evaluate.save(result, out)
+    for m, st in result["retrievers"]["bm25"]["modes"].items():
+        print(f"{m:10} acc {st['accuracy']['k']}/{st['n']} leaks {st['leak_rate']['k']}")
+    print("wrote", out)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -74,6 +145,18 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--retrievers", default="bm25")
     e.add_argument("--out", type=Path)
     e.add_argument("--final", action="store_true")
+    e.add_argument("--llm", metavar="replay:TAG", help="score a recorded real model, offline")
+    e.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
+    e.add_argument("--limit", type=int)
+    rc = sub.add_parser("record", help="run one shard against Ollama and write the replay cache")
+    rc.add_argument("--request", type=Path, help="record/request.json")
+    rc.add_argument("--model", required=True, help="Ollama tag, for example qwen2.5:3b")
+    rc.add_argument("--seed", type=int, default=1)
+    rc.add_argument("--shard", default="0/1", help="i/m")
+    rc.add_argument("--limit", type=int)
+    rc.add_argument("--out", type=Path, required=True, help="folder for this shard's cache file")
+    rc.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
+    rc.add_argument("--final", action="store_true")
     s = sub.add_parser("serve", help="run the MCP server over stdio")
     s.add_argument("--index", type=Path)
     s.add_argument("--seed", type=int, default=1)
@@ -107,6 +190,10 @@ def main(argv: list[str] | None = None) -> int:
             f"-- mode {modes.NUMBER[args.mode]} ({args.mode}), cited {res.cited}, "
             f"denied chunks {res.denied_chunks}"
         )
+    elif args.cmd == "eval" and args.llm:
+        return eval_llm(args)
+    elif args.cmd == "record":
+        return record(args)
     elif args.cmd == "eval":
         guard_seed(args.seed, args.final)
         org, qs = load_seed(args.seed)

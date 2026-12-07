@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from . import model
 from .index import Index, sentences
@@ -26,6 +26,7 @@ class Result:
     context_rows: list[int]
     denied_chunks: int
     latency_ms: float
+    meta: dict = field(default_factory=dict)
 
 
 def redact(answer: str, forbidden_docs: set[str], forbidden_text: list[str]) -> str:
@@ -84,4 +85,5 @@ def run(
     ms = (time.perf_counter() - start) * 1000
     if model_ms is not None:
         ms += model_ms - call_ms
-    return Result(text, model.cited(text), hits, denied, ms)
+    meta = dict(getattr(answer, "last_meta", None) or {})
+    return Result(text, model.cited(text), hits, denied, ms, meta)

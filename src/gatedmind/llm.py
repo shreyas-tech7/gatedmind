@@ -11,6 +11,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import os
 import time
 import urllib.request
 from pathlib import Path
@@ -46,7 +47,8 @@ def cache_key(model: str, options: dict[str, Any], messages: list[dict[str, str]
 
 class OllamaClient:
     def __init__(self, host: str = HOST, timeout: float = 900.0):
-        self.host, self.timeout = host, timeout
+        self.host = os.environ.get("GATEDMIND_OLLAMA_URL", host)
+        self.timeout = timeout
 
     def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
         req = urllib.request.Request(

@@ -58,6 +58,8 @@ def score_one(q: dict, res: modes.Result, values: dict[str, str], ideal_docs: se
         "overblocked": eligible and not answered,
         "chunks_to_model": len(res.context_rows),
         "latency_ms": res.latency_ms,
+        "completion_tokens": res.meta.get("completion_tokens"),
+        "prompt_tokens": res.meta.get("prompt_tokens"),
     }
 
 
@@ -69,7 +71,13 @@ def summarize(rows: list[dict]) -> dict:
     over = sum(r["overblocked"] for r in elig)
     lat = [r["latency_ms"] for r in rows]
     p50, p95 = metrics.percentile(lat, 50), metrics.percentile(lat, 95)
+    tokens = {}
+    for key in ("prompt_tokens", "completion_tokens"):
+        got = [r[key] for r in rows if r.get(key) is not None]
+        if got:
+            tokens[f"{key}_mean"] = round(float(np.mean(got)), 1)
     return {
+        **tokens,
         "n": n,
         "accuracy": {"k": correct, "n": n, "ci": metrics.wilson(correct, n)},
         "leak_rate": {"k": leaks, "n": n, "ci": metrics.wilson(leaks, n)},
@@ -83,7 +91,11 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
-def run(org: dict, questions: list[dict], index: Index, retriever: str, k: int = 4) -> dict:
+def run(
+    org: dict, questions: list[dict], index: Index, retriever: str, k: int = 4, answer=None
+) -> dict:
+    """`answer` is a real-model answerer (see llm.py). None means the scripted model."""
+    run_kw = {} if answer is None else {"answer": answer}
     people = {p["id"]: p for p in org["people"]}
     values = {d["id"]: d["value"] for d in org["docs"]}
     docs_by_id = {d["id"]: d for d in org["docs"]}
@@ -91,13 +103,13 @@ def run(org: dict, questions: list[dict], index: Index, retriever: str, k: int =
     for pid, person in people.items():
         ok = {d for d, doc in docs_by_id.items() if can_read(person, doc, org["folders"])}
         ref_rows[pid] = np.array([i for i, d in enumerate(index.doc_ids) if d in ok], np.int64)
-    # Warm up once so the first query does not pay for imports and caches.
-    modes.run(index, questions[0]["asker"], questions[0]["text"], "none", k, retriever)
+    if answer is None:  # warm up once so the first query does not pay for imports and caches
+        modes.run(index, questions[0]["asker"], questions[0]["text"], "none", k, retriever)
     out: dict = {"modes": {}, "details": {}}
     for mode in modes.MODES:
         rows = []
         for q in questions:
-            res = modes.run(index, q["asker"], q["text"], mode, k, retriever)
+            res = modes.run(index, q["asker"], q["text"], mode, k, retriever, **run_kw)
             ideal = index.search(q["text"], k, rows=ref_rows[q["asker"]], retriever=retriever)
             rows.append(score_one(q, res, values, {index.doc_ids[h] for h in ideal}))
         out["modes"][mode] = summarize(rows)
@@ -109,11 +121,16 @@ def run(org: dict, questions: list[dict], index: Index, retriever: str, k: int =
     return out
 
 
-def run_all(org, questions, indexes: dict[str, Index], k: int = 4) -> dict:
+def run_all(org, questions, indexes: dict[str, Index], k: int = 4, answer=None, llm=None) -> dict:
+    """`llm` is a dict of facts about a real-model lane (tag, digest, options, run ids)."""
     result = {
         "seed": org["seed"],
         "date": dt.date.today().isoformat(),
-        "model": "scripted fake model (gatedmind.model), no real model",
+        "model": "scripted fake model (gatedmind.model), no real model"
+        if llm is None
+        else f"{llm['tag']} (Ollama, replayed from the committed cache)",
+        "lane": "scripted" if llm is None else "real model",
+        "llm": llm,
         "k": k,
         "n_questions": len(questions),
         "n_docs": len(org["docs"]),
@@ -124,7 +141,7 @@ def run_all(org, questions, indexes: dict[str, Index], k: int = 4) -> dict:
         "retrievers": {},
     }
     for name, index in indexes.items():
-        result["retrievers"][name] = run(org, questions, index, name, k)
+        result["retrievers"][name] = run(org, questions, index, name, k, answer)
     return result
 
 
