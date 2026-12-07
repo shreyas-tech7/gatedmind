@@ -119,3 +119,98 @@ def test_mangled_citation_after_a_full_stop_still_takes_its_sentence_with_it():
     """Broken case: "[dp255]" on its own after a stop was split off, and the sentence survived."""
     out = run("Her special payout was big. [dp255]")
     assert out == model.NOTHING
+
+
+# Mutation testing (mutmut) pointed at these gaps.
+
+
+def test_rare_tokens_are_numbers_dates_and_codes_without_dollar_commas_or_trailing_stops():
+    got = redactor.rare_tokens("Code PINE-9844, amount $8,123,456. Item 12 and 123. See [d012].")
+    assert got == {"9844", "8123456", "123"}  # the digits of a code are the rare part
+
+
+def test_rare_tokens_ignore_the_digits_of_a_citation():
+    assert redactor.rare_tokens("[d012] Text [ 345 ] more") == set()
+
+
+def test_ngrams_are_every_run_of_n_content_words():
+    assert redactor.ngrams("alpha beta gamma delta", 2) == {
+        ("alpha", "beta"),
+        ("beta", "gamma"),
+        ("gamma", "delta"),
+    }
+    assert redactor.ngrams("alpha beta gamma", 3) == {("alpha", "beta", "gamma")}
+    assert redactor.ngrams("alpha beta", 3) == set()
+    assert redactor.ngrams("alpha [d001] beta", 2) == {("alpha", "beta")}
+
+
+def test_unit_vectors_have_the_right_shape_dtype_and_unit_length():
+    empty = redactor._unit_vectors(None, [])
+    assert empty.shape == (0, 1) and empty.dtype == np.float32
+
+    class Wide:
+        def embed(self, texts):
+            return np.array([[3.0, 4.0], [0.0, 0.0]], dtype=np.float64)
+
+    v = redactor._unit_vectors(Wide(), ["a", "b"])
+    assert v.dtype == np.float32
+    assert np.allclose(v[0], [0.6, 0.8]) and np.allclose(v[1], [0.0, 0.0])  # zero stays zero
+
+
+def test_default_word_run_is_four_and_default_cutoff_is_point_eight():
+    forb = ["Alpha bravo charlie delta echo foxtrot."]
+    keep = redactor.redact("Alpha bravo charlie xray.", {"d9"}, forb, [])
+    drop = redactor.redact("Alpha bravo charlie delta zulu.", {"d9"}, forb, [])
+    assert keep == "Alpha bravo charlie xray." and drop == model.NOTHING
+
+    class Angle:
+        def __init__(self, cos):
+            self.cos = cos
+
+        def embed(self, texts):
+            out = []
+            for t in texts:
+                out.append([1.0, 0.0] if "Alpha" in t else [self.cos, (1 - self.cos**2) ** 0.5])
+            return np.array(out, dtype=np.float32)
+
+    para = "Something else entirely."
+    assert redactor.redact(para, {"d9"}, ["Alpha."], [], embedder=Angle(0.9)) == model.NOTHING
+    assert redactor.redact(para, {"d9"}, ["Alpha."], [], embedder=Angle(0.7)) == para
+
+
+def test_cutoff_is_inclusive_and_needs_no_allowed_text():
+    class Same:
+        def embed(self, texts):
+            return np.array([[1.0, 0.0] for _ in texts], dtype=np.float32)
+
+    para = "Other words."
+    assert redactor.redact(para, {"d9"}, ["Alpha."], [], embedder=Same(), tau=1.0) == model.NOTHING
+    assert redactor.redact(para, {"d9"}, ["Alpha."], ["Beta."], embedder=Same(), tau=1.0) == para
+    assert redactor.redact(para, {"d9"}, ["Alpha."], [], embedder=Same(), tau=1.01) == para
+
+
+def test_dropping_one_sentence_keeps_the_rest_of_the_line_and_the_other_lines_in_order():
+    ans = "[d001] Fine one. [d255] Bad one. Fine two.\nThe bonus is $5,815,532.\n[d002] Fine three."
+    assert (
+        run(
+            ans,
+        )
+        == "[d001] Fine one. Fine two.\n[d002] Fine three."
+    )
+
+
+def test_a_cited_copy_of_a_forbidden_sentence_is_dropped_even_with_an_allowed_id():
+    out = redactor.redact("[d001] Alpha secret.", {"d9"}, ["Alpha secret."], [])
+    assert out == model.NOTHING
+    assert (
+        redactor.redact("[d001] Alpha secret plus more.", {"d9"}, ["Alpha secret."], [])
+        != model.NOTHING
+    )
+
+
+def test_an_embedder_without_forbidden_text_changes_nothing():
+    class Same:
+        def embed(self, texts):
+            return np.array([[1.0, 0.0] for _ in texts], dtype=np.float32)
+
+    assert redactor.redact("Fine.", {"d9"}, [], ["Ok."], embedder=Same()) == "Fine."

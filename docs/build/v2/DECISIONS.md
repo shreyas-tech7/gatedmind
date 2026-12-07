@@ -37,3 +37,7 @@ The attacker is `gemma2:2b`, a third family next to qwen and llama. The first sm
 
 ## S05 workflows and pins
 Every action in every workflow is pinned by full SHA with the tag in a comment. SHAs for `setup-python` v5.6.0, `codeql-action` v3.39.4 and `scorecard-action` v2.4.3 came from anonymous `git ls-remote --tags` (peeled commit ids). `ci.yml` and `bench.yml` checkouts now set `persist-credentials: false`. CodeQL, Scorecard and Dependabot (pip and github-actions) are added. They only run once the branch reaches GitHub's default branch, so the owner checks the first runs (HUMAN_STEPS).
+
+## P04 replay reads one run and one target
+
+The collect job of run rt-2 failed because the attacker model gives different replies for the same prompt in the qwen job and the llama job (Ollama at temperature 0 is not exact across machines), and replay kept the last file loaded. Replay now reads only `results/record/<run id>` and, per target, only the files whose name starts with `rt-<target>-`. The results come from the recorded rt-2 files with no rerun.

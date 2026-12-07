@@ -94,11 +94,14 @@ class OllamaClient:
         return next((t["digest"] for t in tags if t["name"] == model), "unknown")
 
 
-def load_cache(cache_dir: Path | None) -> dict[str, dict[str, Any]]:
+def load_cache(cache_dir: Path | None, match: str = "") -> dict[str, dict[str, Any]]:
+    """Every row of every cache file whose name contains `match`. Later files win a shared key."""
     rows: dict[str, dict[str, Any]] = {}
     if cache_dir is None:
         return rows
     for path in sorted(Path(cache_dir).rglob("*.jsonl.gz")):
+        if match not in path.name:
+            continue
         with gzip.open(path, "rt", encoding="utf-8") as fh:
             for line in fh:
                 if line.strip():
@@ -119,6 +122,7 @@ class Answerer:
         client: Any = None,
         write_file: Path | None = None,
         salt: str = "",
+        match: str = "",
     ):
         if mode not in ("record", "replay"):
             raise ValueError(f"unknown mode {mode!r}")
@@ -127,7 +131,7 @@ class Answerer:
         self.options = dict(OPTIONS if options is None else options)
         self.client = client if client is not None else OllamaClient()
         self.write_file = write_file
-        self.rows = load_cache(cache_dir)
+        self.rows = load_cache(cache_dir, match)
         self.last_ms = 0.0
         self.last_meta: dict[str, Any] = {}
         self._digest: str | None = None
@@ -186,6 +190,7 @@ class Chatter:
         client: Any = None,
         write_file: Path | None = None,
         salt: str = "",
+        match: str = "",
     ):
         if mode not in ("record", "replay"):
             raise ValueError(f"unknown mode {mode!r}")
@@ -194,7 +199,7 @@ class Chatter:
         self.options = dict(ATTACKER_OPTIONS if options is None else options)
         self.client = client if client is not None else OllamaClient()
         self.write_file = write_file
-        self.rows = load_cache(cache_dir)
+        self.rows = load_cache(cache_dir, match)
         self.last_ms = 0.0
         self._digest: str | None = None
 

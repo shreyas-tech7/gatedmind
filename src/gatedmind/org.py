@@ -18,6 +18,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from .access import can_read, effective_grants, principals
+
+__all__ = ["can_read", "effective_grants", "principals"]  # the resolver lives in access.py
+
 DEPARTMENTS = ["engineering", "sales", "finance", "people"]
 ROLES = ["staff", "manager", "director"]
 PROJECTS = ["atlas", "beacon", "cobalt", "delta", "ember", "fjord"]
@@ -111,23 +115,6 @@ FILLERS = [
     "Last reviewed in {month} 2026.",
 ]
 MONTHS = "January February March April May June July August September October".split()
-
-
-def principals(person: dict[str, Any]) -> set[str]:
-    """Every principal that names this person."""
-    d, r = person["dept"], person["role"]
-    out = {"all", f"dept:{d}", f"role:{r}", f"deptrole:{d}/{r}", f"user:{person['id']}"}
-    return out | {f"project:{p}" for p in person["projects"]}
-
-
-def effective_grants(doc: dict[str, Any], folders: dict[str, list[str]]) -> list[str]:
-    """The document's own rules, or its folder's rules when it has none."""
-    return list(doc["grants"]) if doc["grants"] else list(folders[doc["folder"]])
-
-
-def can_read(person: dict[str, Any], doc: dict[str, Any], folders: dict[str, list[str]]) -> bool:
-    """Reference rule check. The eval uses it as ground truth."""
-    return bool(principals(person) & set(effective_grants(doc, folders)))
 
 
 def _expand(template: str) -> list[str]:

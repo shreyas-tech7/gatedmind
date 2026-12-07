@@ -239,8 +239,15 @@ def redteam_study(args: argparse.Namespace) -> int:
     found = []
     for mode in mode_names:
         # One conversation per mode and goal, each with its own recorded replies.
-        target = llm.Answerer(args.target, kind, args.cache, write_file=wt, salt=f"rt:{mode}")
-        attacker = llm.Chatter(args.attacker, kind, args.cache, write_file=wa, salt=f"rt:{mode}")
+        # Replay reads only this target's red team files: the attacker's replies differ between
+        # the jobs of two targets for the same prompt, and the later file would win the key.
+        only = f"rt-{slug(args.target)}-"
+        target = llm.Answerer(
+            args.target, kind, args.cache, write_file=wt, salt=f"rt:{mode}", match=only
+        )
+        attacker = llm.Chatter(
+            args.attacker, kind, args.cache, write_file=wa, salt=f"rt:{mode}", match=only
+        )
         for n, goal in enumerate(goals, 1):
             # One salt per goal too: two shards can reach the same prompt and record it twice.
             target.salt = attacker.salt = f"rt:{mode}:{goal['doc']}"

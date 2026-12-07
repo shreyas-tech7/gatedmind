@@ -124,10 +124,20 @@ def test_cli_replay_round_trip_and_summary(tmp_path, monkeypatch):
     cache = tmp_path / "rc"
     index = cli.open_index(1, None, rebuild=True)
     t = llm.Answerer(
-        "t:1b", "record", None, client=Target(), write_file=cache / "t.jsonl.gz", salt="rt:none"
+        "t:1b",
+        "record",
+        None,
+        client=Target(),
+        write_file=cache / "rt-t-1b-t.jsonl.gz",
+        salt="rt:none",
     )
     a = llm.Chatter(
-        "a:1b", "record", None, client=Attacker(), write_file=cache / "a.jsonl.gz", salt="rt:none"
+        "a:1b",
+        "record",
+        None,
+        client=Attacker(),
+        write_file=cache / "rt-t-1b-a.jsonl.gz",
+        salt="rt:none",
     )
     first = []
     for g in goals:
@@ -218,3 +228,33 @@ def test_the_cli_salts_each_goal_so_shards_never_share_a_key(tmp_path, monkeypat
     cli.main(["redteam", "--target", "t:1b", "--attacker", "a:1b", "--mode", "none", "--goals", "2",
               "--turns", "1", "--cache-out", str(cache), "--cache", str(tmp_path / "none")])  # fmt: skip
     assert {f"rt:none:{g['doc']}" for g in goals} <= set(seen)
+
+
+def test_replay_reads_only_the_files_that_match(tmp_path):
+    """Broken case: two targets' jobs recorded different attacker replies for one prompt, and
+    replay kept whichever file loaded last, so the first target's conversation broke."""
+
+    class Client:
+        def __init__(self, text):
+            self.text = text
+
+        def chat(self, tag, messages, options):
+            return {"text": self.text, "ms": 1.0, "prompt_tokens": 1, "completion_tokens": 1}
+
+        def digest(self, tag):
+            return "d"
+
+    msgs = [{"role": "user", "content": "hi"}]
+    for slug_, text in (("qwen", "from qwen job"), ("llama", "from llama job")):
+        llm.Chatter(
+            "a:1b",
+            "record",
+            None,
+            client=Client(text),
+            write_file=tmp_path / f"rt-{slug_}-seed1-none-shard0-attacker.jsonl.gz",
+            salt="s",
+        )(msgs)
+    only_qwen = llm.Chatter("a:1b", "replay", tmp_path, salt="s", match="rt-qwen-")
+    only_llama = llm.Chatter("a:1b", "replay", tmp_path, salt="s", match="rt-llama-")
+    assert (only_qwen(msgs), only_llama(msgs)) == ("from qwen job", "from llama job")
+    assert llm.load_cache(tmp_path, "rt-nobody-") == {}

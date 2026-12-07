@@ -159,7 +159,7 @@ jobs:
           rm -f results/redteam-seed"$seed".json
           for t in $(jq -r '.targets[]' record/redteam.json); do
             .venv/bin/gatedmind redteam --replay --target "$t" --attacker "$attacker" --seed "$seed" \
-              --goals "$goals" --turns "$turns" --cache results/record "${extra[@]}"
+              --goals "$goals" --turns "$turns" --cache "results/record/$RUN_ID" "${extra[@]}"
           done
           .venv/bin/gatedmind readme
       - name: Commit the results
