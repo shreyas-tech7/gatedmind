@@ -251,11 +251,37 @@ def real_zero_text(found: list[tuple[str, dict]]) -> str:
     return "\n".join(lines)
 
 
+def redactor_text(root: Path) -> str:
+    """Mode 3 with the sentence redactor and the overlap redactor, from `results/redactor-seed*.json`."""
+    rows = [
+        "| Seed | Model | Redactor | Leaks | Accuracy | Over-blocking |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    found = False
+    for seed in (2, 1):  # the held-out seed first
+        path = root / "results" / f"redactor-seed{seed}.json"
+        if not path.exists():
+            continue
+        found = True
+        res = json.loads(path.read_text())
+        for tag, variants in sorted(res["models"].items()):
+            for name, s in variants.items():
+                acc, ov = s["accuracy"], s["overblock_rate"]
+                rows.append(
+                    f"| {seed} | {tag} | {name} | {s['leak_rate']['k']}/{s['n']} "
+                    f"| {acc['k']}/{acc['n']} | {ov['k']}/{ov['n']} |"
+                )
+    if not found:
+        return "Not run yet."
+    return "\n".join(rows)
+
+
 def real_blocks(root: Path) -> dict[str, str]:
     final, dev = real_results(root, 2), real_results(root, 1)
     if not final:
-        return {"real": NO_REAL, "realdev": NO_REAL, "realzero": NO_REAL}
+        return {"real": NO_REAL, "realdev": NO_REAL, "realzero": NO_REAL, "redactor": NO_REAL}
     return {
+        "redactor": redactor_text(root),
         "real": real_table(final) + "\n\n" + real_meta(final),
         "realdev": (real_table(dev) + "\n\n" + real_meta(dev)) if dev else NO_REAL,
         "realzero": real_zero_text(final),

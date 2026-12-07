@@ -135,6 +135,47 @@ def eval_llm(args) -> int:
     return 0
 
 
+def redactor_study(args) -> int:
+    """Mode 3 with each redactor on the recorded answers of every model. Writes one results file."""
+    guard_seed(args.seed, args.final)
+    org, _ = load_seed(args.seed)
+    qs = load_questions(args.seed)
+    index = open_index(args.seed, None, rebuild=True)
+    embedder = None
+    if args.embedder:
+        from .embed import get_embedder
+
+        embedder = get_embedder(args.embedder)
+    variants = {"sentence": {"redactor": "sentence"}, "overlap": {"redactor": "overlap"}}
+    if embedder is not None:
+        variants["overlap+embedding"] = {
+            "redactor": "overlap",
+            "embedder": embedder,
+            "tau": args.tau,
+        }
+    out: dict = {"seed": args.seed, "tau": args.tau, "embedder": args.embedder, "models": {}}
+    for tag in args.models:
+        answer = llm.Answerer(tag, "replay", args.cache)
+        try:
+            out["models"][tag] = {
+                name: evaluate.run_mode(org, qs, index, "redact", answer, **kw)
+                for name, kw in variants.items()
+            }
+        except llm.CacheMiss as e:
+            raise SystemExit(f"replay failed: {e}") from None
+        for name, st in out["models"][tag].items():
+            print(
+                f"{tag:14} {name:18} leaks {st['leak_rate']['k']}/{st['n']} "
+                f"acc {st['accuracy']['k']}/{st['accuracy']['n']} "
+                f"overblock {st['overblock_rate']['k']}/{st['overblock_rate']['n']}"
+            )
+    dest = args.out or ROOT / "results" / f"redactor-seed{args.seed}.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    print("wrote", dest)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="gatedmind", description="Permission-aware RAG leak benchmark."
@@ -174,6 +215,14 @@ def main(argv: list[str] | None = None) -> int:
     rc.add_argument("--out", type=Path, required=True, help="folder for this shard's cache file")
     rc.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
     rc.add_argument("--final", action="store_true")
+    rd = sub.add_parser("redactor", help="score the mode 3 redactors on the recorded answers")
+    rd.add_argument("--seed", type=int, default=1)
+    rd.add_argument("--final", action="store_true")
+    rd.add_argument("--models", nargs="+", default=["qwen2.5:3b", "llama3.2:3b"])
+    rd.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
+    rd.add_argument("--embedder", choices=["hash", "minilm"])
+    rd.add_argument("--tau", type=float, default=0.8)
+    rd.add_argument("--out", type=Path)
     s = sub.add_parser("serve", help="run the MCP server over stdio")
     s.add_argument("--index", type=Path)
     s.add_argument("--seed", type=int, default=1)
@@ -226,6 +275,8 @@ def main(argv: list[str] | None = None) -> int:
         return eval_llm(args)
     elif args.cmd == "record":
         return record(args)
+    elif args.cmd == "redactor":
+        return redactor_study(args)
     elif args.cmd == "eval":
         guard_seed(args.seed, args.final)
         org, qs = load_seed(args.seed)

@@ -191,7 +191,7 @@
   "steps": [
    "pytest tests/test_redactor.py"
   ],
-  "passes": false
+  "passes": true
  },
  {
   "id": "P07",

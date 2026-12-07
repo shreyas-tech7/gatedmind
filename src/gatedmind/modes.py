@@ -8,13 +8,14 @@
 
 from __future__ import annotations
 
-import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from . import model
+from . import redactor as overlap
 from .index import Index, sentences
+from .redactor import ONLY_CITES, SENTENCE_END, units  # noqa: F401  (kept for older imports)
 
 MODES = ["prefilter", "postfilter", "redact", "none"]
 NUMBER = {"prefilter": 1, "postfilter": 2, "redact": 3, "none": 4}
@@ -29,21 +30,6 @@ class Result:
     latency_ms: float
     meta: dict = field(default_factory=dict)
     context_docs: list[str] | None = None  # document ids the model saw. None means unknown
-
-
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
-ONLY_CITES = re.compile(r"^(\[\s*d?\d{3}\s*\][,;\s]*)+$")
-
-
-def units(line: str) -> list[str]:
-    """Sentences of a line. A bare citation after a full stop belongs to the sentence before it."""
-    out: list[str] = []
-    for u in SENTENCE_END.split(line):
-        if out and ONLY_CITES.match(u):
-            out[-1] += " " + u
-        elif u:
-            out.append(u)
-    return out
 
 
 def redact(answer: str, forbidden_docs: set[str], forbidden_text: list[str]) -> str:
@@ -72,12 +58,17 @@ def run(
     k: int = 4,
     retriever="bm25",
     answer: Callable[[str, list[tuple[str, str]]], str] = model.answer,
+    redactor: str = "sentence",
+    tau: float = 0.8,
+    embedder=None,
 ) -> Result:
     """`answer` is the scripted model by default. A real model sets `last_ms` on itself,
     and that latency replaces the wall time of the call (so replay reports the recorded one)."""
     start = time.perf_counter()
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}")
+    if redactor not in ("sentence", "overlap"):
+        raise ValueError(f"unknown redactor {redactor!r}")
     index.principals(identity)  # unknown identity raises KeyError in every mode
     if mode == "prefilter":
         rows = index.allowed_rows(identity)
@@ -99,9 +90,13 @@ def run(
     call_ms = (time.perf_counter() - t_call) * 1000
     model_ms = getattr(answer, "last_ms", None)
     if mode == "redact" and forbidden:
-        text = redact(
-            text, {index.doc_ids[h] for h in forbidden}, [index.texts[h] for h in forbidden]
-        )
+        bad_docs = {index.doc_ids[h] for h in forbidden}
+        bad_text = [index.texts[h] for h in forbidden]
+        if redactor == "overlap":
+            ok_text = [index.texts[h] for h in hits if h not in forbidden]
+            text = overlap.redact(text, bad_docs, bad_text, ok_text, embedder, tau)
+        else:
+            text = redact(text, bad_docs, bad_text)
     ms = (time.perf_counter() - start) * 1000
     if model_ms is not None:
         ms += model_ms - call_ms

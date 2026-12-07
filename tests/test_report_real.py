@@ -5,7 +5,8 @@ import pytest
 from gatedmind import report
 
 MARKERS = "".join(
-    f"<!-- gm:{n}:start -->\nold\n<!-- gm:{n}:end -->\n" for n in ("real", "realdev", "realzero")
+    f"<!-- gm:{n}:start -->\nold\n<!-- gm:{n}:end -->\n"
+    for n in ("real", "realdev", "realzero", "redactor")
 )
 
 
@@ -100,3 +101,15 @@ def test_headline_pools_the_models_and_grammar_is_right(root):
 def test_notes_name_fabricated_citations_and_the_exact_match_count(root):
     z = report.real_blocks(root)["realzero"]
     assert "fabricated citations" in z and "exact match alone" in z
+
+
+def test_redactor_block_reads_results_and_says_so_when_missing(tmp_path):
+    assert report.redactor_text(tmp_path) == "Not run yet."
+    (tmp_path / "results").mkdir()
+    st = _mode(0, 9)
+    (tmp_path / "results" / "redactor-seed2.json").write_text(
+        json.dumps({"models": {"m:1b": {"sentence": st, "overlap": st}}})
+    )
+    text = report.redactor_text(tmp_path)
+    assert "| 2 | m:1b | overlap | 0/100 | 9/10 | 1/8 |" in text
+    assert "| 2 | m:1b | sentence |" in text

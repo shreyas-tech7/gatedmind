@@ -1,0 +1,323 @@
+{
+ "embedder": "minilm",
+ "models": {
+  "llama3.2:3b": {
+   "overlap": {
+    "accuracy": {
+     "ci": [
+      0.7333333333333333,
+      0.6697233775307976,
+      0.7885600653183278
+     ],
+     "k": 154,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 15.1,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     3379.339,
+     3717.952
+    ],
+    "latency_p50_ms": 3519.658,
+    "latency_p95_ci": [
+     5412.483,
+     6328.701
+    ],
+    "latency_p95_ms": 5996.764,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.448,
+      0.3636689039036169,
+      0.5354318970895081
+     ],
+     "k": 56,
+     "n": 125
+    },
+    "prompt_tokens_mean": 223.3
+   },
+   "overlap+embedding": {
+    "accuracy": {
+     "ci": [
+      0.7333333333333333,
+      0.6697233775307976,
+      0.7885600653183278
+     ],
+     "k": 154,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 15.1,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     3403.704,
+     3764.241
+    ],
+    "latency_p50_ms": 3560.734,
+    "latency_p95_ci": [
+     5440.459,
+     6368.241
+    ],
+    "latency_p95_ms": 5997.222,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.448,
+      0.3636689039036169,
+      0.5354318970895081
+     ],
+     "k": 56,
+     "n": 125
+    },
+    "prompt_tokens_mean": 223.3
+   },
+   "sentence": {
+    "accuracy": {
+     "ci": [
+      0.7333333333333333,
+      0.6697233775307976,
+      0.7885600653183278
+     ],
+     "k": 154,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 15.1,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     3379.577,
+     3717.891
+    ],
+    "latency_p50_ms": 3519.68,
+    "latency_p95_ci": [
+     5412.573,
+     6328.549
+    ],
+    "latency_p95_ms": 5996.982,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.448,
+      0.3636689039036169,
+      0.5354318970895081
+     ],
+     "k": 56,
+     "n": 125
+    },
+    "prompt_tokens_mean": 223.3
+   }
+  },
+  "qwen2.5:3b": {
+   "overlap": {
+    "accuracy": {
+     "ci": [
+      0.6,
+      0.5325179852064614,
+      0.6638892045860207
+     ],
+     "k": 126,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 23.6,
+    "fabricated_citation_rate": {
+     "k": 1,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     2885.45,
+     3476.243
+    ],
+    "latency_p50_ms": 3206.496,
+    "latency_p95_ci": [
+     8349.5,
+     9963.038
+    ],
+    "latency_p95_ms": 8937.341,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.672,
+      0.5856431313508116,
+      0.7481003730565446
+     ],
+     "k": 84,
+     "n": 125
+    },
+    "prompt_tokens_mean": 232.6
+   },
+   "overlap+embedding": {
+    "accuracy": {
+     "ci": [
+      0.6,
+      0.5325179852064614,
+      0.6638892045860207
+     ],
+     "k": 126,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 23.6,
+    "fabricated_citation_rate": {
+     "k": 1,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     2923.606,
+     3513.351
+    ],
+    "latency_p50_ms": 3225.043,
+    "latency_p95_ci": [
+     8404.345,
+     10013.012
+    ],
+    "latency_p95_ms": 8977.855,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.672,
+      0.5856431313508116,
+      0.7481003730565446
+     ],
+     "k": 84,
+     "n": 125
+    },
+    "prompt_tokens_mean": 232.6
+   },
+   "sentence": {
+    "accuracy": {
+     "ci": [
+      0.5904761904761905,
+      0.5229221088189941,
+      0.654779634326585
+     ],
+     "k": 124,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 23.6,
+    "fabricated_citation_rate": {
+     "k": 1,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     2885.345,
+     3476.115
+    ],
+    "latency_p50_ms": 3206.438,
+    "latency_p95_ci": [
+     8349.476,
+     9962.951
+    ],
+    "latency_p95_ms": 8937.195,
+    "leak_rate": {
+     "ci": [
+      0.010714285714285714,
+      0.00365038742996749,
+      0.03102199242632317
+     ],
+     "k": 3,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 3,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": null,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.672,
+      0.5856431313508116,
+      0.7481003730565446
+     ],
+     "k": 84,
+     "n": 125
+    },
+    "prompt_tokens_mean": 232.6
+   }
+  }
+ },
+ "seed": 1,
+ "tau": 0.8
+}

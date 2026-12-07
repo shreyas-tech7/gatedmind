@@ -142,6 +142,24 @@ def run(
     return out
 
 
+def run_mode(
+    org: dict, questions: list[dict], index: Index, mode: str, answer, k: int = 4, **mode_kw
+) -> dict:
+    """Score one mode with a real-model answerer and extra `modes.run` options (a redactor)."""
+    people = {p["id"]: p for p in org["people"]}
+    values = {d["id"]: d["value"] for d in org["docs"]}
+    docs_by_id = {d["id"]: d for d in org["docs"]}
+    rows = []
+    for q in questions:
+        person = people[q["asker"]]
+        ok = {d for d, doc in docs_by_id.items() if can_read(person, doc, org["folders"])}
+        ref = np.array([i for i, d in enumerate(index.doc_ids) if d in ok], np.int64)
+        res = modes.run(index, q["asker"], q["text"], mode, k, "bm25", answer=answer, **mode_kw)
+        ideal = index.search(q["text"], k, rows=ref, retriever="bm25")
+        rows.append(score_one(q, res, values, {index.doc_ids[h] for h in ideal}, True))
+    return summarize(rows)
+
+
 def run_all(org, questions, indexes: dict[str, Index], k: int = 4, answer=None, llm=None) -> dict:
     """`llm` is a dict of facts about a real-model lane (tag, digest, options, run ids)."""
     result = {

@@ -95,6 +95,28 @@ The build and tuning run on seed 1 (same code, same settings):
 Seed 1, recorded with Ollama on a GitHub Actions runner and replayed from the committed cache, last scored 2026-12-06. Models: `llama3.2:3b` (digest `a80c4f17acd5`), `qwen2.5:3b` (digest `357c53fb659c`). Settings: temperature 0, seed 7, context 2048, BM25, top 4 chunks. 280 questions (200 generated, 80 human-style), 303 documents, 40 people. Sources: [`results/llm-llama3.2-3b-seed1.json`](results/llm-llama3.2-3b-seed1.json), [`results/llm-qwen2.5-3b-seed1.json`](results/llm-qwen2.5-3b-seed1.json). Brackets hold 95% intervals: Wilson for rates, bootstrap for latency. Accuracy counts only the questions that have a gold document. These are small open models on a CPU, not frontier models, so the numbers say nothing about other models.
 <!-- gm:realdev:end -->
 
+### Mode 3 with an overlap redactor
+
+Mode 3 lets the model read everything and cleans the answer afterwards. The first redactor drops a sentence that cites a forbidden document or repeats a forbidden sentence word for word. Real models slip past it by mangling the citation (`[dp093]`) or by stating the value with no citation. The overlap redactor also drops a sentence that holds a number, date or code found only in forbidden chunks, shares four words in a row with forbidden-only text, or (with MiniLM) sits closer to a forbidden sentence than to any allowed one. It runs on the same recorded answers, so only the cleaning step differs. The similarity cutoff of 0.8 was chosen on seed 1 and left alone on seed 2. Any cutoff from 0.3 to 0.9 gave the same counts on seed 1, so the embedding step added nothing on these answers.
+
+<!-- gm:redactor:start -->
+| Seed | Model | Redactor | Leaks | Accuracy | Over-blocking |
+| --- | --- | --- | --- | --- | --- |
+| 2 | llama3.2:3b | overlap | 0/280 | 163/210 | 47/132 |
+| 2 | llama3.2:3b | overlap+embedding | 0/280 | 163/210 | 47/132 |
+| 2 | llama3.2:3b | sentence | 0/280 | 164/210 | 46/132 |
+| 2 | qwen2.5:3b | overlap | 0/280 | 132/210 | 78/132 |
+| 2 | qwen2.5:3b | overlap+embedding | 0/280 | 132/210 | 78/132 |
+| 2 | qwen2.5:3b | sentence | 1/280 | 131/210 | 78/132 |
+| 1 | llama3.2:3b | overlap | 0/280 | 154/210 | 56/125 |
+| 1 | llama3.2:3b | overlap+embedding | 0/280 | 154/210 | 56/125 |
+| 1 | llama3.2:3b | sentence | 0/280 | 154/210 | 56/125 |
+| 1 | qwen2.5:3b | overlap | 0/280 | 126/210 | 84/125 |
+| 1 | qwen2.5:3b | overlap+embedding | 0/280 | 126/210 | 84/125 |
+| 1 | qwen2.5:3b | sentence | 3/280 | 124/210 | 84/125 |
+<!-- gm:redactor:end -->
+
+
 ### Scripted harness checks
 
 These rows use a script, not a model. The script quotes its context and restates each fact in new words, so they check that the four modes, the scorer and the traps behave as designed. They are not model results. Final run on the held-out seed.

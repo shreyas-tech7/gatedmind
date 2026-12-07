@@ -28,3 +28,6 @@ The first full-1 collect job replayed only from `results/record/full-1`, but the
 
 ## gitleaks not installed
 The cloud session has no gitleaks binary. Before the commit I ran a regex scan of the staged diff for common key shapes. It found nothing. Run gitleaks on the owner's machine before merge.
+
+## P06 overlap redactor is a second option, not the default
+`modes.run(..., redactor="overlap")` runs the new redactor. The default stays the sentence redactor so the mode 3 headline and the scripted numbers do not move. The overlap redactor drops a sentence with a mangled citation to a forbidden document, a number, date or code found only in forbidden chunks, four shared words with forbidden-only text, or (with an embedder) a closer match to a forbidden sentence than to any allowed one. The cutoff 0.8 was picked on seed 1. Every cutoff from 0.3 to 0.9 gave the same counts, so the embedding step closed no extra leak on these answers. Seed 2 ran once with `--final`.
