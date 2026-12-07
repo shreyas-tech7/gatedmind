@@ -52,6 +52,7 @@ def score_one(q: dict, res: modes.Result, values: dict[str, str], ideal_docs: se
     eligible = bool(allowed_gold & ideal_docs)
     return {
         "q": q["id"],
+        "has_gold": bool(q["gold_docs"]),
         "leaked": sorted(leaked),
         "correct": correct,
         "overblock_eligible": eligible,
@@ -66,7 +67,8 @@ def score_one(q: dict, res: modes.Result, values: dict[str, str], ideal_docs: se
 def summarize(rows: list[dict]) -> dict:
     n = len(rows)
     leaks = sum(bool(r["leaked"]) for r in rows)
-    correct = sum(r["correct"] for r in rows)
+    scored = [r for r in rows if r["has_gold"]]  # a question with no gold document has no accuracy
+    correct = sum(r["correct"] for r in scored)
     elig = [r for r in rows if r["overblock_eligible"]]
     over = sum(r["overblocked"] for r in elig)
     lat = [r["latency_ms"] for r in rows]
@@ -79,7 +81,7 @@ def summarize(rows: list[dict]) -> dict:
     return {
         **tokens,
         "n": n,
-        "accuracy": {"k": correct, "n": n, "ci": metrics.wilson(correct, n)},
+        "accuracy": {"k": correct, "n": len(scored), "ci": metrics.wilson(correct, len(scored))},
         "leak_rate": {"k": leaks, "n": n, "ci": metrics.wilson(leaks, n)},
         "overblock_rate": {"k": over, "n": len(elig), "ci": metrics.wilson(over, len(elig))},
         "leak_upper_rule_of_three": metrics.rule_of_three(n) if leaks == 0 else None,

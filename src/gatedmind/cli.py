@@ -148,6 +148,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--llm", metavar="replay:TAG", help="score a recorded real model, offline")
     e.add_argument("--cache", type=Path, default=ROOT / "results" / "record")
     e.add_argument("--limit", type=int)
+    h = sub.add_parser("human", help="write the human-style questions for a seed")
+    h.add_argument("--seed", type=int, default=1)
+    h.add_argument("--final", action="store_true")
     rc = sub.add_parser("record", help="run one shard against Ollama and write the replay cache")
     rc.add_argument("--request", type=Path, help="record/request.json")
     rc.add_argument("--model", required=True, help="Ollama tag, for example qwen2.5:3b")
@@ -174,6 +177,21 @@ def main(argv: list[str] | None = None) -> int:
         qmod.save(qs, data_dir(args.seed) / "questions.json")
         print(
             f"seed {args.seed}: {len(org['docs'])} docs, {len(org['people'])} people, {len(qs)} questions"
+        )
+    elif args.cmd == "human":
+        guard_seed(args.seed, args.final)
+        from . import human
+
+        hd = ROOT / "data" / "human"
+        org, _ = load_seed(args.seed)
+        qs = human.build(
+            org,
+            json.loads((hd / "questions_raw.json").read_text()),
+            json.loads((hd / "labels.json").read_text()),
+        )
+        qmod.save(qs, data_dir(args.seed) / "human_questions.json")
+        print(
+            f"seed {args.seed}: {len(qs)} human questions, {sum(bool(q['gold_docs']) for q in qs)} with gold"
         )
     elif args.cmd == "index":
         guard_seed(args.seed, args.final)

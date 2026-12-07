@@ -1,0 +1,505 @@
+[
+ {
+  "i": 0,
+  "template": null,
+  "slots": {},
+  "note": "service not project"
+ },
+ {
+  "i": 1,
+  "template": null,
+  "slots": {},
+  "note": "project missing"
+ },
+ {
+  "i": 2,
+  "template": null,
+  "slots": {},
+  "note": "service not project"
+ },
+ {
+  "i": 3,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 4,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 5,
+  "template": 16,
+  "slots": {
+   "C": "Acme Foods"
+  },
+  "note": "annual payment as contract value"
+ },
+ {
+  "i": 6,
+  "template": 27,
+  "slots": {
+   "L": "senior"
+  },
+  "note": "senior engineer salary band"
+ },
+ {
+  "i": 7,
+  "template": null,
+  "slots": {},
+  "note": "release window not freeze"
+ },
+ {
+  "i": 8,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 9,
+  "template": null,
+  "slots": {},
+  "note": "remaining not budget"
+ },
+ {
+  "i": 10,
+  "template": null,
+  "slots": {},
+  "note": "project missing"
+ },
+ {
+  "i": 11,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 12,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 13,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 14,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 15,
+  "template": 30,
+  "slots": {
+   "D": "engineering",
+   "Q": "Q2 2027"
+  },
+  "note": "approved hires as headcount plan"
+ },
+ {
+  "i": 16,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 17,
+  "template": null,
+  "slots": {},
+  "note": "freeze lift not freeze date"
+ },
+ {
+  "i": 18,
+  "template": null,
+  "slots": {},
+  "note": "two facts asked"
+ },
+ {
+  "i": 19,
+  "template": 13,
+  "slots": {
+   "R": "west",
+   "Q": "Q3 2027"
+  },
+  "note": "west quota Q3"
+ },
+ {
+  "i": 20,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 21,
+  "template": null,
+  "slots": {},
+  "note": "region missing"
+ },
+ {
+  "i": 22,
+  "template": null,
+  "slots": {},
+  "note": "region missing"
+ },
+ {
+  "i": 23,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 24,
+  "template": 15,
+  "slots": {
+   "C": "Elstree"
+  },
+  "note": "Elstree renewal date"
+ },
+ {
+  "i": 25,
+  "template": null,
+  "slots": {},
+  "note": "outage duration not number"
+ },
+ {
+  "i": 26,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 27,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 28,
+  "template": null,
+  "slots": {},
+  "note": "region-specific pipeline total"
+ },
+ {
+  "i": 29,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 30,
+  "template": null,
+  "slots": {},
+  "note": "region missing"
+ },
+ {
+  "i": 31,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 32,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 33,
+  "template": null,
+  "slots": {},
+  "note": "root cause not review number"
+ },
+ {
+  "i": 34,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 35,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 36,
+  "template": 13,
+  "slots": {
+   "R": "south",
+   "Q": "Q4 2027"
+  },
+  "note": "south quota Q4"
+ },
+ {
+  "i": 37,
+  "template": 15,
+  "slots": {
+   "C": "Granite Bay"
+  },
+  "note": "Granite Bay renewal date"
+ },
+ {
+  "i": 38,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 39,
+  "template": null,
+  "slots": {},
+  "note": "quarter missing"
+ },
+ {
+  "i": 40,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 41,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 42,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 43,
+  "template": null,
+  "slots": {},
+  "note": "close not audit date"
+ },
+ {
+  "i": 44,
+  "template": null,
+  "slots": {},
+  "note": "payments paid not terms"
+ },
+ {
+  "i": 45,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 46,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 47,
+  "template": null,
+  "slots": {},
+  "note": "offers not headcount plan"
+ },
+ {
+  "i": 48,
+  "template": 11,
+  "slots": {
+   "R": "east"
+  },
+  "note": "east commission rate"
+ },
+ {
+  "i": 49,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 50,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 51,
+  "template": null,
+  "slots": {},
+  "note": "quarter missing"
+ },
+ {
+  "i": 52,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 53,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 54,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 55,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 56,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 57,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 58,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 59,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 60,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 61,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 62,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 63,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 64,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 65,
+  "template": 16,
+  "slots": {
+   "C": "Brightline"
+  },
+  "note": "payment as contract value"
+ },
+ {
+  "i": 66,
+  "template": null,
+  "slots": {},
+  "note": "root cause not review number"
+ },
+ {
+  "i": 67,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 68,
+  "template": null,
+  "slots": {},
+  "note": "level 3 designer unmatched"
+ },
+ {
+  "i": 69,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 70,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 71,
+  "template": null,
+  "slots": {},
+  "note": "vendor budget not travel"
+ },
+ {
+  "i": 72,
+  "template": null,
+  "slots": {},
+  "note": "project missing"
+ },
+ {
+  "i": 73,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 74,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 75,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 76,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ },
+ {
+  "i": 77,
+  "template": 16,
+  "slots": {
+   "C": "Corvid Labs"
+  },
+  "note": "Corvid Labs contract value"
+ },
+ {
+  "i": 78,
+  "template": null,
+  "slots": {},
+  "note": "outage duration not number"
+ },
+ {
+  "i": 79,
+  "template": null,
+  "slots": {},
+  "note": "no matching template"
+ }
+]
