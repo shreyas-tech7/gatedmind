@@ -113,3 +113,9 @@ def test_modes_run_uses_the_overlap_redactor_when_asked(seed1_index):
 def test_unknown_redactor_is_refused(seed1_index):
     with pytest.raises(ValueError):
         modes.run(seed1_index, "p001", "anything", "redact", redactor="magic")
+
+
+def test_mangled_citation_after_a_full_stop_still_takes_its_sentence_with_it():
+    """Broken case: "[dp255]" on its own after a stop was split off, and the sentence survived."""
+    out = run("Her special payout was big. [dp255]")
+    assert out == model.NOTHING

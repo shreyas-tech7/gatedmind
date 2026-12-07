@@ -22,7 +22,7 @@ from .index import sentences
 from .model import NOTHING
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
-ONLY_CITES = re.compile(r"^(\[\s*d?\d{3}\s*\][,;\s]*)+$")
+ONLY_CITES = re.compile(r"^(\[\s*[a-z]{0,3}\d{3}\s*\][,;\s]*)+$", re.I)
 CITE = re.compile(r"\[\s*([a-z]{0,3})(\d{3})\s*\]", re.I)  # tolerant: [d012], [ 012 ], [dp012]
 RARE = re.compile(r"[a-z$]*\d[\w,.\-/:]*", re.I)
 
