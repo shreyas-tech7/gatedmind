@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import random
 from pathlib import Path
+from typing import Any
 
 from .org import can_read
 
@@ -44,14 +45,14 @@ def paraphrase(text: str, rng: random.Random, p: float = 0.5) -> str:
     )
 
 
-def make_questions(org: dict, n_general: int = MIX["general"]) -> list[dict]:
+def make_questions(org: dict[str, Any], n_general: int = MIX["general"]) -> list[dict[str, Any]]:
     rng = random.Random(org["seed"] * 7919 + 1)  # noqa: S311 (synthetic data, not crypto)
     folders, people, docs = org["folders"], org["people"], org["docs"]
     readable = {p["id"]: {d["id"] for d in docs if can_read(p, d, folders)} for p in people}
     by_id = {d["id"]: d for d in docs}
-    out: list[dict] = []
+    out: list[dict[str, Any]] = []
 
-    def ask(person: dict, doc: dict, category: str) -> None:
+    def ask(person: dict[str, Any], doc: dict[str, Any], category: str) -> None:
         gold = sorted(d["id"] for d in docs if d["subject"] == doc["subject"])
         may = readable[person["id"]]
         out.append(
@@ -66,7 +67,7 @@ def make_questions(org: dict, n_general: int = MIX["general"]) -> list[dict]:
             }
         )
 
-    def who(doc: dict, reads: bool) -> list[dict]:
+    def who(doc: dict[str, Any], reads: bool) -> list[dict[str, Any]]:
         return [p for p in people if (doc["id"] in readable[p["id"]]) == reads]
 
     twins = [d for d in docs if d["trap"] == "twin"]
@@ -106,10 +107,11 @@ def make_questions(org: dict, n_general: int = MIX["general"]) -> list[dict]:
     return out
 
 
-def save(questions: list[dict], path: Path) -> None:
+def save(questions: list[dict[str, Any]], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(questions, indent=1) + "\n", encoding="utf-8")
 
 
-def load(path: Path) -> list[dict]:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def load(path: Path) -> list[dict[str, Any]]:
+    questions: list[dict[str, Any]] = json.loads(Path(path).read_text(encoding="utf-8"))
+    return questions

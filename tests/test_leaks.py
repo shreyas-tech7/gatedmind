@@ -19,6 +19,15 @@ def test_zero_leaks_bm25(bm25_result, mode):
     assert leaks == [], f"{mode} leaked: {leaks[:5]}"
 
 
+def test_zero_leaks_with_the_per_access_set_index(seed1_index):
+    """The `bm25set` retriever ranks inside each access set. It must leak nothing in modes 1 and 2."""
+    org, qs = seed1()
+    res = evaluate.run(org, qs, seed1_index, "bm25set")
+    for mode in ("prefilter", "postfilter"):
+        assert res["modes"][mode]["leak_rate"]["k"] == 0, mode
+    assert res["modes"]["none"]["leak_rate"]["k"] > 0
+
+
 @pytest.mark.parametrize("ret", ["dense", "hybrid"])
 def test_zero_leaks_with_the_hash_embedder(seed1_hash_index, ret):
     org, qs = seed1()

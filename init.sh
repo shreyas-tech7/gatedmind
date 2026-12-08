@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command: make .venv, install the project with dev tools, lint, check links and run every test offline.
+# One command: make .venv, install the project with dev tools, lint, type check, check links and run every test offline with a coverage floor.
 set -euo pipefail
 cd "$(dirname "$0")"
 if command -v uv >/dev/null 2>&1; then
@@ -11,6 +11,7 @@ else
 fi
 .venv/bin/ruff check src tests scripts
 .venv/bin/ruff format --check src tests scripts
+.venv/bin/mypy
 .venv/bin/python scripts/check_links.py
-.venv/bin/python -m pytest
+.venv/bin/python -m pytest --cov --cov-report=term
 echo "init.sh: all checks passed"

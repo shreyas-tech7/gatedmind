@@ -1,0 +1,9 @@
+{
+  "run_id": "rt-2",
+  "attacker": "gemma2:2b",
+  "targets": ["qwen2.5:3b", "llama3.2:3b"],
+  "seed": 1,
+  "goals": 15,
+  "turns": 20,
+  "shards": 3
+}

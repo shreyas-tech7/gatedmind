@@ -1,0 +1,323 @@
+{
+ "embedder": "minilm",
+ "models": {
+  "llama3.2:3b": {
+   "overlap": {
+    "accuracy": {
+     "ci": [
+      0.7761904761904762,
+      0.7151459108030658,
+      0.8273120419571234
+     ],
+     "k": 163,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 14.8,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     3372.143,
+     3820.539
+    ],
+    "latency_p50_ms": 3704.896,
+    "latency_p95_ci": [
+     6399.994,
+     7219.162
+    ],
+    "latency_p95_ms": 6709.289,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.3560606060606061,
+      0.2795059097940971,
+      0.44075622289393596
+     ],
+     "k": 47,
+     "n": 132
+    },
+    "prompt_tokens_mean": 223.3
+   },
+   "overlap+embedding": {
+    "accuracy": {
+     "ci": [
+      0.7761904761904762,
+      0.7151459108030658,
+      0.8273120419571234
+     ],
+     "k": 163,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 14.8,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     3427.221,
+     3868.317
+    ],
+    "latency_p50_ms": 3735.389,
+    "latency_p95_ci": [
+     6405.916,
+     7263.393
+    ],
+    "latency_p95_ms": 6758.532,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.3560606060606061,
+      0.2795059097940971,
+      0.44075622289393596
+     ],
+     "k": 47,
+     "n": 132
+    },
+    "prompt_tokens_mean": 223.3
+   },
+   "sentence": {
+    "accuracy": {
+     "ci": [
+      0.780952380952381,
+      0.7202411064469502,
+      0.8315695696366906
+     ],
+     "k": 164,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 14.8,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     3371.986,
+     3820.345
+    ],
+    "latency_p50_ms": 3704.71,
+    "latency_p95_ci": [
+     6399.683,
+     7218.999
+    ],
+    "latency_p95_ms": 6708.956,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.3484848484848485,
+      0.27252672949830425,
+      0.4330123575417305
+     ],
+     "k": 46,
+     "n": 132
+    },
+    "prompt_tokens_mean": 223.3
+   }
+  },
+  "qwen2.5:3b": {
+   "overlap": {
+    "accuracy": {
+     "ci": [
+      0.6285714285714286,
+      0.5614590601099528,
+      0.6910644696232388
+     ],
+     "k": 132,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 21.9,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     2917.546,
+     3480.92
+    ],
+    "latency_p50_ms": 3158.042,
+    "latency_p95_ci": [
+     7445.302,
+     9606.121
+    ],
+    "latency_p95_ms": 7912.323,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.5909090909090909,
+      0.5056179905839371,
+      0.6710585571920422
+     ],
+     "k": 78,
+     "n": 132
+    },
+    "prompt_tokens_mean": 233.0
+   },
+   "overlap+embedding": {
+    "accuracy": {
+     "ci": [
+      0.6285714285714286,
+      0.5614590601099528,
+      0.6910644696232388
+     ],
+     "k": 132,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 21.9,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     2948.436,
+     3519.994
+    ],
+    "latency_p50_ms": 3195.536,
+    "latency_p95_ci": [
+     7482.083,
+     9652.668
+    ],
+    "latency_p95_ms": 7958.062,
+    "leak_rate": {
+     "ci": [
+      0.0,
+      0.0,
+      0.013533818831245926
+     ],
+     "k": 0,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 0,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": 0.010714285714285714,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.5909090909090909,
+      0.5056179905839371,
+      0.6710585571920422
+     ],
+     "k": 78,
+     "n": 132
+    },
+    "prompt_tokens_mean": 233.0
+   },
+   "sentence": {
+    "accuracy": {
+     "ci": [
+      0.6238095238095238,
+      0.5566193185229065,
+      0.6865514878868335
+     ],
+     "k": 131,
+     "n": 210
+    },
+    "chunks_to_model_mean": 3.929,
+    "completion_tokens_mean": 21.9,
+    "fabricated_citation_rate": {
+     "k": 0,
+     "n": 280
+    },
+    "latency_p50_ci": [
+     2917.427,
+     3480.812
+    ],
+    "latency_p50_ms": 3157.895,
+    "latency_p95_ci": [
+     7445.426,
+     9605.957
+    ],
+    "latency_p95_ms": 7912.201,
+    "leak_rate": {
+     "ci": [
+      0.0035714285714285713,
+      0.0006307232733218527,
+      0.01994928256627232
+     ],
+     "k": 1,
+     "n": 280
+    },
+    "leak_rate_exact_match_only": {
+     "k": 1,
+     "n": 280
+    },
+    "leak_upper_rule_of_three": null,
+    "n": 280,
+    "overblock_rate": {
+     "ci": [
+      0.5909090909090909,
+      0.5056179905839371,
+      0.6710585571920422
+     ],
+     "k": 78,
+     "n": 132
+    },
+    "prompt_tokens_mean": 233.0
+   }
+  }
+ },
+ "seed": 2,
+ "tau": 0.8
+}

@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+from typing import Protocol
 
 import numpy as np
 
@@ -22,6 +23,16 @@ MINILM = {
     "model_file_sha256": "4f148ba8ae9c2c7fbee4af2b132db8d06c6a6545b47fc83bbb98c3d22b8393e6",
     "license": "Apache-2.0",
 }
+
+
+class Embedder(Protocol):
+    """What the index and the redactor need from an embedder."""
+
+    name: str
+
+    def embed(self, texts: list[str]) -> np.ndarray: ...
+
+    def embed_query(self, text: str) -> np.ndarray: ...
 
 
 def cache_dir() -> Path:
@@ -81,7 +92,7 @@ class MiniLMEmbedder:
         return np.asarray(next(iter(self.model.query_embed(text))), dtype=np.float32)
 
 
-def get_embedder(name: str):
+def get_embedder(name: str) -> Embedder:
     if name == "hash":
         return HashEmbedder()
     if name == "minilm":

@@ -11,11 +11,14 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 from .bm25 import BM25, top_k
+from .embed import Embedder
 from .org import effective_grants, principals
 
 SCHEMA = """
@@ -39,7 +42,7 @@ def chunk(text: str, size: int = 2) -> list[str]:
     return [" ".join(s[i : i + size]) for i in range(0, len(s), size)]
 
 
-def build(org: dict, path: Path, embedder=None) -> Path:
+def build(org: dict[str, Any], path: Path, embedder: Embedder | None = None) -> Path:
     path = Path(path)
     path.unlink(missing_ok=True)
     con = sqlite3.connect(path)
@@ -76,7 +79,7 @@ def build(org: dict, path: Path, embedder=None) -> Path:
 
 
 class Index:
-    def __init__(self, path: Path, embedder=None):
+    def __init__(self, path: Path, embedder: Embedder | None = None) -> None:
         self.con = sqlite3.connect(
             Path(path).resolve().as_uri() + "?mode=ro", uri=True, check_same_thread=False
         )
@@ -84,10 +87,13 @@ class Index:
         self.chunk_ids = np.array([r[0] for r in rows], dtype=np.int64)
         self.row_of = {cid: i for i, cid in enumerate(self.chunk_ids.tolist())}
         self.doc_ids = [r[1] for r in rows]
+        # Set to a function identity -> readable doc ids to bypass the SQL grants.
+        self.resolver: Callable[[str], set[str]] | None = None
         self.texts = [r[2] for r in rows]
         self.bm25 = BM25(self.texts)
+        self._set_bm25: dict[bytes, BM25] = {}
         self.embedder = embedder
-        self.emb = None
+        self.emb: np.ndarray | None = None
         if embedder is not None and rows and rows[0][3] is not None:
             self.emb = np.vstack([np.frombuffer(r[3], dtype=np.float32) for r in rows])
         self.people = {
@@ -108,21 +114,30 @@ class Index:
         return principals(self.people[identity])
 
     def allowed_rows(self, identity: str) -> np.ndarray:
-        """Rows of the chunks this identity may read, from the grants table in SQL."""
-        ps = sorted(self.principals(identity))
+        """Rows of the chunks this identity may read, from the grants table in SQL.
+
+        When `resolver` is set (an OpenFGA backend, P08), it names the readable documents instead."""
+        ps = sorted(self.principals(identity))  # an unknown identity raises KeyError either way
+        if self.resolver is not None:
+            ok = self.resolver(identity)
+            return np.array([i for i, d in enumerate(self.doc_ids) if d in ok], dtype=np.int64)
         q = "SELECT DISTINCT chunk_id FROM grants WHERE principal IN ({})".format(  # noqa: S608 (only ? placeholders)
             ",".join("?" * len(ps))
         )
         ids = [r[0] for r in self.con.execute(q, ps)]
         return np.array(sorted(self.row_of[i] for i in ids), dtype=np.int64)
 
-    def search(self, query: str, k: int, rows: np.ndarray | None = None, retriever="bm25"):
+    def search(
+        self, query: str, k: int, rows: np.ndarray | None = None, retriever: str = "bm25"
+    ) -> list[int]:
         """Top k chunk rows for the query, best first. `rows` limits the candidates."""
         cand = np.arange(len(self.texts)) if rows is None else rows
         if len(cand) == 0:
             return []
         if retriever == "bm25":
             return self._rank_bm25(query, cand, k)
+        if retriever == "bm25set":
+            return self._rank_bm25(query, cand, k, per_set=True)
         if retriever == "dense":
             return self._rank_dense(query, cand, k)
         if retriever == "hybrid":
@@ -137,12 +152,24 @@ class Index:
             return sorted(fused, key=lambda r: (-fused[r], r))[:k]
         raise ValueError(f"unknown retriever {retriever!r}")
 
-    def _rank_bm25(self, query, cand, k):
-        scores = self.bm25.scores(query)[cand]
+    def bm25_scores(self, query: str, rows: np.ndarray, per_set: bool = False) -> np.ndarray:
+        """BM25 scores of the chunks in `rows`. With `per_set`, the word statistics (document
+        frequency, average length) come from those chunks only, so a word that appears only in a
+        chunk the asker cannot read has no effect on the scores."""
+        if not per_set:
+            picked: np.ndarray = self.bm25.scores(query)[rows]
+            return picked
+        key = np.asarray(rows, dtype=np.int64).tobytes()
+        if key not in self._set_bm25:
+            self._set_bm25[key] = BM25([self.texts[i] for i in rows])
+        return self._set_bm25[key].scores(query)
+
+    def _rank_bm25(self, query: str, cand: np.ndarray, k: int, per_set: bool = False) -> list[int]:
+        scores = self.bm25_scores(query, cand, per_set)
         return [int(cand[i]) for i in top_k(scores, k)]
 
-    def _rank_dense(self, query, cand, k):
-        if self.emb is None:
+    def _rank_dense(self, query: str, cand: np.ndarray, k: int) -> list[int]:
+        if self.emb is None or self.embedder is None:
             raise RuntimeError("this index has no embeddings")
         q = self.embedder.embed_query(query)
         scores = self.emb[cand] @ q
@@ -155,6 +182,9 @@ class Index:
         return " ".join(r[0] for r in rows)
 
     def doc_allowed(self, identity: str, doc_id: str) -> bool:
+        """Same answer as `allowed_rows`: the resolver (OpenFGA) decides when one is set."""
+        if self.resolver is not None:
+            return doc_id in self.resolver(identity)
         ps = sorted(self.principals(identity))
         q = (
             "SELECT 1 FROM chunks c JOIN grants g ON g.chunk_id = c.id "  # noqa: S608 (only ? placeholders)

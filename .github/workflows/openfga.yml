@@ -1,0 +1,48 @@
+name: OpenFGA check
+
+# Runs a real OpenFGA server and checks that it agrees with the built-in access resolver on every
+# person and document pair, for both seeds. Fails on any disagreement.
+on:
+  push:
+    paths:
+      - "src/gatedmind/openfga.py"
+      - "src/gatedmind/access.py"
+      - "src/gatedmind/org.py"
+      - "data/seed1/org.json"
+      - "data/seed2/org.json"
+      - ".github/workflows/openfga.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: openfga-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Install the package
+        run: |
+          uv venv -q .venv
+          uv pip install -q --python .venv/bin/python -e .
+      - name: Start OpenFGA
+        run: |
+          set -euo pipefail
+          # openfga/openfga v1.23.0, in-memory store
+          docker run -d --name openfga -p 127.0.0.1:8080:8080 \
+            openfga/openfga@sha256:2a1b4ef95f2f27e6d420f11cf14390b4f537e699de8d18b6a07d8b355e11cf02 run
+          for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:8080/healthz && break; sleep 2; done
+      - name: Compare on both seeds
+        run: |
+          set -euo pipefail
+          .venv/bin/gatedmind openfga --seed 1 --server-version "v1.23.0 (container image)" --out out/seed1.json
+          .venv/bin/gatedmind openfga --seed 2 --final --server-version "v1.23.0 (container image)" --out out/seed2.json

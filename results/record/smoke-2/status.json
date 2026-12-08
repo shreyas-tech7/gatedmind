@@ -1,0 +1,43 @@
+{
+  "run_id": "smoke-2",
+  "record_result": "success",
+  "jobs": [
+    {
+      "bad_steps": [],
+      "conclusion": "success",
+      "name": "plan"
+    },
+    {
+      "bad_steps": [],
+      "conclusion": "success",
+      "name": "record (qwen2.5:3b, 1, 1, 2, qwen2.5-3b)"
+    },
+    {
+      "bad_steps": [],
+      "conclusion": "success",
+      "name": "record (qwen2.5:3b, 1, 0, 2, qwen2.5-3b)"
+    },
+    {
+      "bad_steps": [],
+      "conclusion": "success",
+      "name": "record (llama3.2:3b, 1, 0, 2, llama3.2-3b)"
+    },
+    {
+      "bad_steps": [],
+      "conclusion": "success",
+      "name": "record (llama3.2:3b, 1, 1, 2, llama3.2-3b)"
+    },
+    {
+      "bad_steps": [
+        "Status file",
+        "Replay and score every model and seed",
+        "Commit the results",
+        "Post Run astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e",
+        "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+      ],
+      "conclusion": null,
+      "name": "collect"
+    }
+  ],
+  "log_tails": ""
+}

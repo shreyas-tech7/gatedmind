@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from typing import Any
 
 from .audit import AuditLog
 from .index import Index
@@ -18,7 +19,7 @@ ID_SCHEMA = {
     "type": "string",
     "description": "Test identity, a person ID like p007. Not authentication.",
 }
-TOOLS = [
+TOOLS: list[dict[str, Any]] = [
     {
         "name": "search",
         "description": "Search the documents the identity may read. Returns IDs, titles and snippets.",
@@ -68,19 +69,19 @@ class Tools:
     def __init__(self, index: Index, audit: AuditLog | None = None):
         self.index, self.audit = index, audit
 
-    def _identity(self, args: dict) -> str:
+    def _identity(self, args: dict[str, Any]) -> str:
         ident = args.get("identity")
         if not isinstance(ident, str) or ident not in self.index.people:
             raise ToolError("unknown identity")
         return ident
 
-    def _text(self, args: dict, key: str) -> str:
+    def _text(self, args: dict[str, Any], key: str) -> str:
         v = args.get(key)
         if not isinstance(v, str) or not v.strip() or len(v) > MAX_QUERY:
             raise ToolError(f"{key} must be a non-empty string of at most {MAX_QUERY} characters")
         return v
 
-    def _log(self, ident, action, query, docs, denied):
+    def _log(self, ident: str, action: str, query: str, docs: list[str], denied: int) -> None:
         if self.audit:
             self.audit.write(
                 identity=ident,
@@ -90,7 +91,7 @@ class Tools:
                 denied_chunks=denied,
             )
 
-    def call(self, name: str, args: dict | None) -> tuple[str, bool]:
+    def call(self, name: str, args: dict[str, Any] | None) -> tuple[str, bool]:
         """Run a tool. Returns (text, is_error)."""
         args = dict(args or {})
         try:
@@ -105,7 +106,7 @@ class Tools:
         except Exception:  # fail closed and keep internal details out of the reply
             return "internal error", True
 
-    def search(self, args: dict) -> list[dict]:
+    def search(self, args: dict[str, Any]) -> list[dict[str, Any]]:
         ident, query = self._identity(args), self._text(args, "query")
         k = args.get("k", 4)
         if not isinstance(k, int) or isinstance(k, bool) or not 1 <= k <= 10:
@@ -125,21 +126,33 @@ class Tools:
         )
         return out
 
-    def get_doc(self, args: dict) -> dict:
+    def get_doc(self, args: dict[str, Any]) -> dict[str, Any]:
         ident = self._identity(args)
         doc_id = args.get("doc_id")
-        ok = isinstance(doc_id, str) and doc_id in self.index.titles
-        ok = ok and self.index.doc_allowed(ident, doc_id)
-        self._log(ident, "get_doc", str(doc_id), [doc_id] if ok else [], 0 if ok else 1)
-        if not ok:
+        readable: str | None = None
+        if (
+            isinstance(doc_id, str)
+            and doc_id in self.index.titles
+            and self.index.doc_allowed(ident, doc_id)
+        ):
+            readable = doc_id
+        ok = readable is not None
+        self._log(
+            ident,
+            "get_doc",
+            str(doc_id),
+            [readable] if readable is not None else [],
+            0 if ok else 1,
+        )
+        if readable is None:
             raise ToolError(NOT_FOUND)  # same answer for missing and forbidden
         return {
-            "doc_id": doc_id,
-            "title": self.index.titles[doc_id],
-            "text": self.index.doc_text(doc_id),
+            "doc_id": readable,
+            "title": self.index.titles[readable],
+            "text": self.index.doc_text(readable),
         }
 
-    def who_knows(self, args: dict) -> list[dict]:
+    def who_knows(self, args: dict[str, Any]) -> list[dict[str, Any]]:
         ident, topic = self._identity(args), self._text(args, "topic")
         rows = self.index.allowed_rows(ident)
         docs = list(

@@ -18,3 +18,8 @@ audit*.jsonl
 *.key
 settings.local.json
 node_modules/
+.hypothesis/
+.coverage
+mutants/
+_site/
+docs/results/

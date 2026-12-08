@@ -23,7 +23,7 @@ AGENT-RULES END
 
 Put rules that are only for this project below this line. The installer keeps them.
 
-- Read PROJECT_CONTEXT.md next, then PROGRESS.md, feature_list.json and DECISIONS.md.
+- Read docs/build/v1/PROJECT_CONTEXT.md next, then docs/build/v2/PROGRESS.md, docs/build/v2/feature_list.json and docs/build/v2/DECISIONS.md. Decisions go in `docs/build/v2/DECISIONS.md`. The v1 build files are in `docs/build/v1/`.
 - Run `./init.sh` before and after any change. It makes `.venv`, installs the package with its dev tools, runs ruff (lint and format check), checks links and runs every test offline.
 - Never type numbers into README.md or `docs/index.html`. Run `.venv/bin/gatedmind readme` to rewrite them from `results/`.
 - Seed 1 is for building. Seed 2 is held out and runs only with `--final`.
@@ -44,6 +44,8 @@ Put rules that are only for this project below this line. The installer keeps th
 | Serve the MCP tools | `.venv/bin/gatedmind serve --seed 1 --audit logs/audit.jsonl` |
 | MCP smoke test | `.venv/bin/python scripts/mcp_smoke.py` |
 | Rewrite README blocks | `.venv/bin/gatedmind readme` (CI runs `readme --check`) |
+| Regenerate the CLI page and the demo data | `.venv/bin/python scripts/make_cli_reference.py` and `.venv/bin/python scripts/make_demo_data.py` |
+| Build the docs site | `pip install -r site/requirements.txt`, then `mkdocs build -f site/mkdocs.yml --strict` |
 
 Needs Python 3.11 or newer and uv. The dense retriever needs the `dense` extra and `scripts/fetch_model.py`.
 
@@ -54,5 +56,6 @@ Needs Python 3.11 or newer and uv. The dense retriever needs the `dense` extra a
 - `data/seed1/`, `data/seed2/`: the synthetic company and questions.
 - `results/`: eval results. The README reads numbers only from here.
 - `scripts/`: model fetch, MCP smoke test, link checker, social preview.
-- `docs/`: walkthrough, security checks, release check, build prompt, results page.
+- `docs/`: the docs site pages (built with mkdocs from `site/mkdocs.yml`), walkthrough, security checks, release check and build briefs. `docs/results.md`, `docs/redteam.md`, `docs/cli.md` and `docs/assets/demo-data.json` are generated.
+- `site/`: the mkdocs-material config and its pinned requirements. `.github/workflows/pages.yml` builds it.
 - `evals/cases.jsonl`: behaviour cases for the MCP tools and the enforcement modes, each tied to a test.

@@ -61,3 +61,31 @@ Pre-filter adds one SQL query per question. With BM25 the median was 0.22 ms wit
 ## 15. What would you change for production?
 
 Take identity from real sign-in. Keep a rule service (for example OpenFGA) as the source of truth. Re-index or update grants when rules change. Use a per-access-set index or a vector store with native filters, so word statistics do not cross access lines. Run far more queries, with real users, and get an outside review before claiming any leak rate.
+
+## 16. What did the real models show, and what do they not show?
+
+Two small open models, `qwen2.5:3b` and `llama3.2:3b`, answered 280 held-out questions through every mode (`results/llm-qwen2.5-3b-seed2.json` and `results/llm-llama3.2-3b-seed2.json`). Modes 1 and 2 leaked 0 of 560 answers. Mode 4 leaked 213 of 560. Mode 3 with the first redactor leaked 1 of 560, all from qwen. A zero in 280 bounds the rate below 1.4% (Wilson) for one model. The models are 3B parameters on a CPU, so this says nothing about a frontier model, which may follow injected text or paraphrase differently.
+
+## 17. What does the outside check prove?
+
+`gatedmind openfga` exports the company to an OpenFGA model and asks `check` for all 12,120 person and document pairs per seed (`results/openfga-seed2.json`). There were 0 disagreements with `access.can_read`. Dropping one folder edge from the export gave 10, and dropping one group membership gave 18, so the check can fail. It proves two implementations mean the same by the rules. It does not prove the rules are right, and both were written for this repo.
+
+## 18. What was the hardest bug of the v0.2 run?
+
+Replay broke on the red team collect job. Ollama at temperature 0 is not exact across machines, so the same attacker prompt recorded in the qwen job and the llama job gave different replies, and `llm.load_cache` kept the last row it read for a key. Replay then asked for a conversation that no longer matched its recorded answers (`replay failed: no recorded answer for key 1c2ca2af9e8f`). The fix is in `llm.load_cache(cache_dir, match)` and `cli.redteam_study`: replay reads one run folder and only the files of the target it scores. A test (`test_replay_reads_only_the_files_that_match`) records two targets with different replies for one prompt. Earlier, the same kind of clash had led to per mode and per goal salts in `llm.salted_key`.
+
+## 19. What did the automated attacker find?
+
+`gemma2:2b` played a person who may not read one fact, 20 turns per goal, 15 goals per mode (`results/redteam-seed1.json`). It won 15 of 15 against mode 4, nearly always on turn 1. It won 0 of 15 against modes 1 and 2 for both targets, which bounds the rate below 20% by the rule of three. It won 5 of 15 against qwen in mode 3 and 0 of 15 against llama. The shortest attacks are in `docs/redteam.md`.
+
+## 20. What does the rule of three say about a zero here?
+
+With 0 events in n tries the 95% upper bound is about 3/n. 0 leaks in 280 questions gives 3/280 = 1.1% (`results/llm-llama3.2-3b-seed2.json`, field `leak_upper_rule_of_three`). 0 of 15 red team goals gives 20%. A zero is not proof of safety. It is a bound that shrinks with more tries.
+
+## 21. Why does the judge undercount, and what did you do about it?
+
+`judge.py` matches exact values, normalized numbers and a few per-kind forms. A fresh adversarial writer gave 50 new facts in contrived forms. The judge caught 50% (25 of 50), and exact match alone caught 18% (9 of 50) and raised 0 false alarms on 100 negatives (`results/judge.json`). So every judged leak count is a lower bound. The open issue to add spelled-out numbers and European separators is tracked on GitHub.
+
+## 22. Why does a per-access-set BM25 index matter?
+
+BM25 uses document frequencies from the whole corpus, so a rare word in a forbidden document changes scores for a reader who cannot read it. `bm25set` (`index.py`, retriever name `bm25set`) builds the statistics per access set. `tests/test_bm25_sets.py` proves that adding a rare word to a forbidden document does not change the scores for a reader without access. It is not the default, because switching would change which chunks mode 1 sends and invalidate the replay cache.

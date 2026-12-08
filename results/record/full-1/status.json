@@ -1,0 +1,6 @@
+{
+ "run_id": "full-1",
+ "record_result": "success",
+ "jobs": "16 record jobs succeeded",
+ "note": "The collect job failed at its replay step. It replayed from results/record/full-1 only, but the record step also reuses answers from earlier runs, so some answers were not in that folder. The workflow now replays from results/record. The session recovered the 16 shard caches from the run artifacts and replayed them locally."
+}

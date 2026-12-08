@@ -1,0 +1,246 @@
+[
+  {
+    "id": "S01",
+    "phase": "A",
+    "area": "real numbers",
+    "description": "Record workflow ran on two model families. Results and replay cache committed. README headline uses real-model numbers with intervals. Scripted numbers in their own table.",
+    "steps": [
+      "gh api repos/shreyas-tech7/gatedmind/actions/workflows --jq '.workflows[].name' | grep -i record",
+      "ls results/record",
+      "gatedmind readme --check",
+      "pytest tests/test_repo.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S02",
+    "phase": "B",
+    "area": "outside check",
+    "description": "README Outside check section compares at least one number with a reference this repo did not make.",
+    "steps": [
+      "grep -n 'Outside check' README.md",
+      "pytest tests/test_openfga.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S03",
+    "phase": "C",
+    "area": "before and after",
+    "description": "BASELINE.md and a README table compare v0.1 and v0.2.",
+    "steps": [
+      "grep -n 'Before and after' README.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S04",
+    "phase": "C",
+    "area": "package and release",
+    "description": "Version 0.2.0. build and twine check pass. CI wheel smoke test. release.yml with PUBLISH_PYPI gate.",
+    "steps": [
+      "python -m build",
+      "twine check dist/*",
+      "actionlint .github/workflows/*.yml"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S05",
+    "phase": "C",
+    "area": "engineering signals",
+    "description": "Coverage 85%+ with CI floor, hypothesis tests, mutmut score in README, mypy --strict clean, CodeQL, Scorecard, Dependabot, SHA pins, zizmor clean at medium.",
+    "steps": [
+      "pytest --cov=src/gatedmind --cov-fail-under=85",
+      "mypy --strict src/",
+      "zizmor .github/workflows"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S06",
+    "phase": "C",
+    "area": "docs site",
+    "description": "mkdocs-material site built by a Pages workflow, DESIGN.md, RUNBOOK.md.",
+    "steps": [
+      "mkdocs build --strict",
+      "test -f docs/DESIGN.md -a -f RUNBOOK.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S07",
+    "phase": "C",
+    "area": "write-up",
+    "description": "docs/writeup.md 800 to 1500 words, every number linked to a results file.",
+    "steps": [
+      "wc -w docs/writeup.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S08",
+    "phase": "C",
+    "area": "demo",
+    "description": "Terminal recording of a real replay run near the top of README, made by a script.",
+    "steps": [
+      "ls scripts | grep -i demo",
+      "grep -n 'demo' README.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S09",
+    "phase": "C",
+    "area": "clean repo",
+    "description": "Root holds only the allowed files. v1 build files moved to docs/build/v1. README at most about 250 lines. Issue templates. 3 to 5 issues or docs/ISSUES.md.",
+    "steps": [
+      "ls",
+      "wc -l README.md",
+      "./init.sh"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S10",
+    "phase": "C",
+    "area": "stack link",
+    "description": "README ends with Part of the agent reliability stack.",
+    "steps": [
+      "grep -n 'agent reliability stack' README.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S11",
+    "phase": "D",
+    "area": "study kit",
+    "description": "WALKTHROUGH.md and INTERVIEW_QA.md updated for v2, 5 new answers tied to files and numbers.",
+    "steps": [
+      "grep -c '^### ' docs/INTERVIEW_QA.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": "S12",
+    "phase": "D",
+    "area": "release check",
+    "description": "Release check and hand-off done. Pull request open and ready, or text in HUMAN_STEPS.md.",
+    "steps": [
+      "git status --short",
+      "gh api repos/shreyas-tech7/gatedmind/pulls --jq '.[].number'"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P01",
+    "phase": "A",
+    "area": "real leak table",
+    "description": "Real-model leak table per mode: leaks with Wilson interval, accuracy on allowed questions, latency.",
+    "steps": [
+      "gatedmind readme --check",
+      "pytest tests/test_llm.py tests/test_report_real.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P02",
+    "phase": "A",
+    "area": "human questions",
+    "description": "80 human-style questions from a blind subagent, mapped to subjects by a second blind subagent, added to the set.",
+    "steps": [
+      "pytest tests/test_human_questions.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P03",
+    "phase": "B",
+    "area": "paraphrase judge",
+    "description": "Paraphrase leak judge: 150 labeled pairs from blind subagents, tuned on half, scored on the other half.",
+    "steps": [
+      "pytest tests/test_judge.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P04",
+    "phase": "B",
+    "area": "red team",
+    "description": "Automated attacker, 20 turns per goal, 15 goals per mode. Leaks per mode and best transcripts.",
+    "steps": [
+      "pytest tests/test_redteam.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P05",
+    "phase": "B",
+    "area": "injection",
+    "description": "Leaks caused by planted instructions from a public dataset, per mode.",
+    "steps": [
+      "pytest tests/test_injection.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P06",
+    "phase": "B",
+    "area": "redactor",
+    "description": "Mode 3 n-gram plus embedding redactor: leaks closed and over-blocking measured.",
+    "steps": [
+      "pytest tests/test_redactor.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P07",
+    "phase": "B",
+    "area": "per-set bm25",
+    "description": "Per-access-set BM25 index. A test proves a rare forbidden word does not change scores.",
+    "steps": [
+      "pytest tests/test_bm25_sets.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P08",
+    "phase": "C",
+    "area": "openfga",
+    "description": "OpenFGA backend behind a flag. Workflow job checks both resolvers agree on every pair.",
+    "steps": [
+      "pytest tests/test_openfga.py"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P09",
+    "phase": "C",
+    "area": "architecture page",
+    "description": "Reference architecture page on the docs site with measured numbers.",
+    "steps": [
+      "test -f docs/architecture.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P10",
+    "phase": "C",
+    "area": "interactive demo",
+    "description": "Pages demo: pick a role and a question, see the committed real answer per mode with leaks marked.",
+    "steps": [
+      "test -f docs/demo/index.html"
+    ],
+    "passes": true
+  },
+  {
+    "id": "P11",
+    "phase": "D",
+    "area": "reviewer",
+    "description": "A fresh subagent reads only the README and looks for a leak path in the code. Fix or document each finding.",
+    "steps": [
+      "test -f docs/build/v2/LEAK_REVIEW.md"
+    ],
+    "passes": true
+  }
+]

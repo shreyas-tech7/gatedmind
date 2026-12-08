@@ -1,0 +1,9 @@
+{
+ "allowed_pairs": 2980,
+ "date": "2026-12-06",
+ "disagreements": [],
+ "pairs": 12120,
+ "seed": 1,
+ "server": "v1.23.0 (go install of the module)",
+ "tuples": 599
+}

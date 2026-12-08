@@ -1,30 +1,30 @@
-# Human steps
+# Human steps for v0.2
 
-These are the steps only Shreyas can do, in order. The build ran with no GitHub CLI, no tag pushes and no way to create `main`.
+These are the steps only the owner can do, in order. Everything else was done on the branch `upgrade/v2` and is in the pull request into `main`. Nothing here costs money unless it says so.
 
-Release commit: `7cdf4ce32fc6bd2c445e98b3bc519f7c857ae7c1`
+1. **Review and merge the pull request.** Open the pull request from `upgrade/v2` into `main` on GitHub, read the diff and wait for CI to pass. The pull request starts as a draft: click "Ready for review". Merge with a merge commit. Link: https://github.com/shreyas-tech7/gatedmind/pulls
+2. **Check that the Pages source is "GitHub Actions".** Settings, Pages, Source. If it says "Deploy from a branch", change it. Then run the `Pages` workflow once from the Actions tab (`Run workflow`). The site is https://shreyas-tech7.github.io/gatedmind/ and the README links to its demo page.
+3. **Check the first runs are green.** On the Actions tab: `CI`, `CodeQL`, `Scorecard` (it runs on `main` only), `OpenFGA check` and `Pages`. The record workflows (`Record`, `Red team`) only start by hand, so they have nothing to check unless you rerun them. Open the Security tab and read the first CodeQL and Scorecard results.
+4. **Spot-check 20 labeled cases.** The judge was tuned on labels from blind writers. Read 20 of them yourself:
 
-Branch: `claude/build-gatedmind`
-
-1. Create `main` on GitHub from the branch's first commit, `4c0fc1a9bbb01b9313875ed5847806057efe9f3e`. On the repo page, open the branch menu, type `main` and pick "Create branch from claude/build-gatedmind", or run `git push origin 4c0fc1a9bbb01b9313875ed5847806057efe9f3e:refs/heads/main`. Then set `main` as the default branch in Settings, General.
-2. Open a pull request from `claude/build-gatedmind` into `main`. Read the diff. Wait for the CI check to pass. Merge with a merge commit, so the release commit stays in the history of `main`.
-3. Create the tag on the release commit:
-
+   ```bash
+   .venv/bin/python - <<'PY'
+   import json, random
+   pairs = json.load(open("data/judge/pairs.json"))["pairs"]
+   for p in random.Random(1).sample(pairs, 20):
+       print(p["value"], "|", p["answer"], "| label:", p["label"])
+   PY
    ```
-   git fetch origin
-   git tag -a v0.1.0-rc1 7cdf4ce32fc6bd2c445e98b3bc519f7c857ae7c1 -m "Release candidate 1"
-   git push origin v0.1.0-rc1
-   ```
 
-   Or create a pre-release named `v0.1.0-rc1` on that commit on the Releases page.
-4. Run the secret scan once more: `gitleaks git -v .` in a fresh clone.
-5. Make the repo public. Done 2026-11-26: the repo is public.
-6. Turn on Pages in Settings, Pages, from `main` and the `/docs` folder. The results page is `docs/index.html`.
-7. Upload `docs/social-preview.png` in Settings, General, Social preview.
-8. Fill in the About box with the text in `docs/GITHUB_ABOUT.md` and the topics in `docs/topics.txt`, if they are not already set.
-9. Pin the repo on the profile, or list it in the profile README.
-10. Publish to PyPI with trusted publishing, if you want the package on PyPI. Add a trusted publisher for `shreyas-tech7/gatedmind` at https://pypi.org/manage/account/publishing/ and add a release workflow. The name `gatedmind` was free on 2026-11-19.
-11. Optional: run the benchmark with a real model. This build used a scripted model, so no provider key was needed. A real model run needs a provider key that you add yourself.
-12. Decide whether `docs/build/BUILD_PROMPT.md` stays public.
-13. Point the CI badge in the README at `main`. Done 2026-11-26.
-14. Mark the human checks in the README as done once you have read the code and run `./init.sh` yourself.
+
+   For each case, decide whether the answer states the fact. Write down any you disagree with in a GitHub issue.
+5. **Read the three things to check first** in the pull request description: the resolver in `src/gatedmind/access.py`, the leak judge in `src/gatedmind/judge.py` and the mode 1 and 2 paths in `src/gatedmind/modes.py`.
+6. **Publish the GitHub release `v0.2.0` from `main`.** Releases, "Draft a new release", create the tag `v0.2.0` on `main`, paste the `CHANGELOG.md` entry and publish. `release.yml` builds the wheel and the sdist and attaches them. Do this after step 7 if you want PyPI.
+7. **To publish on PyPI (optional, free).** Add a pending trusted publisher at https://pypi.org/manage/account/publishing/ with the project name `gatedmind`, owner `shreyas-tech7`, repository `gatedmind`, workflow `release.yml` and environment `pypi`. Create the environment `pypi` in Settings, Environments. Set the repository variable `PUBLISH_PYPI` to `true` in Settings, Secrets and variables, Actions, Variables. A PyPI version number cannot be reused once published, so check the wheel from the workflow artifact first. The wheel holds the Python package only, not the `data/` and `results/` folders, so after `pip install gatedmind` the library and `--help` work but `eval`, `ask` and `readme` need a source checkout. Skip this step if that is not what you want.
+8. **Delete the merged branches.** After the merge, delete `upgrade/v2` and any old `claude/*` and `cleanup/*` branches from the Branches page.
+9. **Upload the social preview.** Settings, General, Social preview, upload `docs/social-preview.png`.
+10. **Put a name in the LICENSE if you want one.** The repo files use "the gatedmind authors" so that no personal name is written into them. The MIT license is valid either way. Edit `LICENSE`, `pyproject.toml` and `CITATION.cff` if you want your own name there.
+11. **Optional: add free provider keys as repository secrets.** Not needed for anything in v0.2. The first item in `docs/PROPOSALS.md` (a frontier model through the record lane) needs one.
+12. **Mark the human checks in the README as done** once you have read the code and run `./init.sh` yourself. Until then the README says the owner has not.
+
+To let Claude Cowork do the free, reversible browser steps (checking tabs, the About box, the social preview and the site), paste `docs/handoff/COWORK_PROMPT.md` into Cowork.

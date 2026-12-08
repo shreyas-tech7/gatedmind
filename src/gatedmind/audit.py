@@ -10,6 +10,7 @@ import json
 import os
 import time
 from pathlib import Path
+from typing import Any
 
 
 class AuditLog:
@@ -26,7 +27,7 @@ class AuditLog:
         returned_doc_ids: list[str],
         denied_chunks: int,
         mode: str = "prefilter",
-    ) -> dict:
+    ) -> dict[str, Any]:
         entry = {
             "ts": round(time.time(), 3),
             "identity": identity,

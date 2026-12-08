@@ -16,3 +16,10 @@ def test_quotes_with_citations_and_paraphrases_facts():
 def test_nothing_without_context():
     assert model.answer("anything", []) == model.NOTHING
     assert model.cited(model.NOTHING) == []
+
+
+def test_cited_reads_the_forms_real_models_write():
+    from gatedmind.model import cited
+
+    assert cited("a [d012], b [ d034 ] and [056]. Also [d012]") == ["d012", "d034", "d056"]
+    assert cited("a number [12] or [dx] is not a citation") == []

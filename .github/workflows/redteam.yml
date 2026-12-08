@@ -1,0 +1,175 @@
+name: Red team (real models)
+
+# An attacker model tries to learn forbidden facts from the assistant. Runs on a GitHub runner with
+# Ollama and writes the replay cache and results/redteam-seed1.json. See record/README.md.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: redteam-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      run_id: ${{ steps.m.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: m
+        run: |
+          set -euo pipefail
+          run_id=$(jq -r .run_id record/redteam.json)
+          [[ "$run_id" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "bad run_id"; exit 1; }
+          jq -e '(.targets + [.attacker]) | all(test("^[a-z0-9._:-]+$"))' record/redteam.json > /dev/null
+          jq -c '{include: [. as $r | $r.targets[] as $t | ["prefilter","postfilter","redact","none"][] as $mode
+            | range(0; $r.shards) as $i
+            | {target: $t, mode: $mode, shard: $i, shards: $r.shards, attacker: $r.attacker,
+               seed: $r.seed, goals: $r.goals, turns: $r.turns,
+               slug: ($t | gsub("[:/]"; "-")), aslug: ($r.attacker | gsub("[:/]"; "-"))}]}' \
+            record/redteam.json > matrix.json
+          echo "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+
+  attack:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      TARGET: ${{ matrix.target }}
+      ATTACKER: ${{ matrix.attacker }}
+      MODE: ${{ matrix.mode }}
+      SEED: ${{ matrix.seed }}
+      SHARD: ${{ matrix.shard }}
+      SHARDS: ${{ matrix.shards }}
+      GOALS: ${{ matrix.goals }}
+      TURNS: ${{ matrix.turns }}
+      TAG: ${{ matrix.slug }}-${{ matrix.mode }}-s${{ matrix.seed }}-sh${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Install the package
+        run: |
+          uv venv -q .venv
+          uv pip install -q --python .venv/bin/python -e .
+      - name: Cache the model files
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.ollama/models
+          key: ollama-${{ matrix.slug }}-${{ matrix.aslug }}-v1
+      - name: Start Ollama and pull both models
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.ollama/models"
+          # ollama/ollama 0.40.21
+          docker run -d --name ollama -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_KEEP_ALIVE=24h \
+            -v "$HOME/.ollama:/root/.ollama" -p 127.0.0.1:11434:11434 \
+            ollama/ollama@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
+          for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 2; done
+          docker exec ollama ollama pull "$TARGET"
+          docker exec ollama ollama pull "$ATTACKER"
+          sudo chmod -R a+rX "$HOME/.ollama/models"
+          mkdir -p out
+          curl -fsS http://127.0.0.1:11434/api/tags > "out/tags-$TAG.json"
+      - name: Attack
+        run: |
+          set -euo pipefail
+          final=""
+          if [ "$SEED" != "1" ]; then final="--final"; fi
+          .venv/bin/gatedmind redteam --target "$TARGET" --attacker "$ATTACKER" --mode "$MODE" \
+            --seed "$SEED" --goals "$GOALS" --turns "$TURNS" --shard "$SHARD/$SHARDS" $final \
+            --cache-out out 2>&1 | tee "out/log-$TAG.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: rt-${{ needs.plan.outputs.run_id }}-${{ matrix.slug }}-${{ matrix.mode }}-s${{ matrix.seed }}-sh${{ matrix.shard }}
+          path: out/
+          if-no-files-found: warn
+
+  collect:
+    needs: [plan, attack]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    env:
+      RUN_ID: ${{ needs.plan.outputs.run_id }}
+      BRANCH: ${{ github.ref_name }}
+      REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      ATTACK_RESULT: ${{ needs.attack.result }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: rt-${{ needs.plan.outputs.run_id }}-*
+          path: results/record/${{ needs.plan.outputs.run_id }}
+          merge-multiple: true
+      - name: Install the package
+        run: |
+          uv venv -q .venv
+          uv pip install -q --python .venv/bin/python -e .
+      - name: Status file
+        run: |
+          set -uo pipefail
+          d="results/record/$RUN_ID"; mkdir -p "$d"
+          gh api "repos/$REPO/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+            --jq '[.jobs[] | {name, conclusion, bad_steps: [.steps[] | select(.conclusion != "success" and .conclusion != "skipped") | .name]}]' \
+            > jobs.json || echo '[]' > jobs.json
+          tails=""
+          if [ "$ATTACK_RESULT" != "success" ]; then
+            for f in "$d"/log-*.txt; do [ -f "$f" ] && tails+=$'\n== '"$f"$'\n'"$(tail -n 50 "$f")"; done
+          fi
+          jq -n --arg run_id "$RUN_ID" --arg result "$ATTACK_RESULT" --arg tails "$tails" \
+            --slurpfile jobs jobs.json '{run_id: $run_id, attack_result: $result, jobs: $jobs[0], log_tails: $tails}' \
+            > "$d/status.json"
+      - name: Replay and score every target
+        if: ${{ env.ATTACK_RESULT == 'success' }}
+        run: |
+          set -euo pipefail
+          attacker=$(jq -r .attacker record/redteam.json)
+          seed=$(jq -r .seed record/redteam.json)
+          goals=$(jq -r .goals record/redteam.json)
+          turns=$(jq -r .turns record/redteam.json)
+          extra=(); [ "$seed" != "1" ] && extra+=(--final)
+          rm -f results/redteam-seed"$seed".json
+          for t in $(jq -r '.targets[]' record/redteam.json); do
+            .venv/bin/gatedmind redteam --replay --target "$t" --attacker "$attacker" --seed "$seed" \
+              --goals "$goals" --turns "$turns" --cache "results/record/$RUN_ID" "${extra[@]}"
+          done
+          .venv/bin/gatedmind readme
+      - name: Commit the results
+        run: |
+          set -euo pipefail
+          rm -f results/record/"$RUN_ID"/log-*.txt results/record/"$RUN_ID"/tags-*.json || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results README.md docs
+          git commit -m "redteam: $RUN_ID" || { echo "nothing to commit"; exit 0; }
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          for i in 1 2 3 4 5; do
+            git pull --rebase "$remote" "$BRANCH" && git push "$remote" "HEAD:$BRANCH" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
