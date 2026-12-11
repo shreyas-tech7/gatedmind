@@ -49,7 +49,7 @@ The synthetic org plants three traps:
 
 ### Real models
 
-Two open models, from two families, answer every question through [Ollama](https://ollama.com) on a free GitHub Actions runner. The answers are recorded once and committed, so anyone can replay every number below offline with `gatedmind eval --llm replay:<tag>`. The held-out seed 2 is the headline. Mode 3 in this table uses the first (sentence) redactor. The overlap redactor has its own table below. The questions are the 200 generated ones plus 80 human-style ones that a blind writer made from role descriptions only.
+Two open models, from two families, answer every question through [Ollama](https://ollama.com) on a free GitHub Actions runner. The answers are recorded once and committed, so anyone can replay the table below offline with `gatedmind eval --seed 2 --final --llm replay:<tag> --out /tmp/replay.json`. The held-out seed 2 is the headline. Mode 3 in this table uses the first (sentence) redactor. The overlap redactor has its own table below. The questions are the 200 generated ones plus 80 human-style ones that a blind writer made from role descriptions only.
 
 <!-- gm:real:start -->
 | Model | Mode | Accuracy | Leak rate | Over-blocking | Latency p50 s | Latency p95 s | Tokens in / out |
