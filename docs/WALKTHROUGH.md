@@ -60,6 +60,7 @@ The repo makes a fake company. The company has people and documents. Each docume
 - `mcp_smoke.py` is the MCP smoke test with the official client.
 - `check_links.py` checks every link in the docs.
 - `make_demo_data.py`, `make_cli_reference.py` and `make_demo_recording.py` write the demo data, the CLI page and the README recording. `make_injections.py` builds the injection set. `measure_quality.py` writes `results/quality.json`.
+- `make_demo_gif.py` writes `docs/assets/quickstart.gif`, the quickstart recording in the README. It needs Pillow, which `uv run --no-project --with pillow` provides.
 - `make_social_preview.py` draws `docs/social-preview.png` with no image library.
 
 ## Project files
