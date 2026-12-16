@@ -21,7 +21,7 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
       run_id: ${{ steps.m.outputs.run_id }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: m
@@ -59,7 +59,7 @@ jobs:
       TURNS: ${{ matrix.turns }}
       TAG: ${{ matrix.slug }}-${{ matrix.mode }}-s${{ matrix.seed }}-sh${{ matrix.shard }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -116,7 +116,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       ATTACK_RESULT: ${{ needs.attack.result }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref_name }}
           persist-credentials: false

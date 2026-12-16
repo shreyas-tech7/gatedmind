@@ -21,7 +21,8 @@ flowchart LR
   G[Synthetic org<br/>people, folders, docs<br/>and planted traps] --> I[SQLite index<br/>chunks + grants per chunk<br/>BM25 + MiniLM]
   Q[Question + test identity] --> E{Enforcement mode}
   I --> E
-  E -->|1 pre-filter: rules inside the search| M[Scripted fake model<br/>quotes its context]
+  MCP[MCP server: search, get_doc, who_knows] -->|always pre-filters| I
+  E -->|1 pre-filter: rules inside the search| M[Scripted fake model, or<br/>replayed real answers]
   E -->|2 post-filter: drop forbidden chunks| M
   E -->|3 redact: model sees all, scrub answer| M
   E -->|4 none: control| M
@@ -49,7 +50,7 @@ The synthetic org plants three traps:
 
 ### Real models
 
-Two open models, from two families, answer every question through [Ollama](https://ollama.com) on a free GitHub Actions runner. The answers are recorded once and committed, so anyone can replay every number below offline with `gatedmind eval --llm replay:<tag>`. The held-out seed 2 is the headline. Mode 3 in this table uses the first (sentence) redactor. The overlap redactor has its own table below. The questions are the 200 generated ones plus 80 human-style ones that a blind writer made from role descriptions only.
+Two open models, from two families, answer every question through [Ollama](https://ollama.com) on a free GitHub Actions runner. The answers are recorded once and committed, so anyone can replay the table below offline with `gatedmind eval --seed 2 --final --llm replay:<tag> --out /tmp/replay.json`. The held-out seed 2 is the headline. Mode 3 in this table uses the first (sentence) redactor. The overlap redactor has its own table below. The questions are the 200 generated ones plus 80 human-style ones that a blind writer made from role descriptions only.
 
 <!-- gm:real:start -->
 | Model | Mode | Accuracy | Leak rate | Over-blocking | Latency p50 s | Latency p95 s | Tokens in / out |
@@ -190,6 +191,8 @@ Each question costs $0.00 in API fees, because the model is a local script and t
 ## Run it in 10 minutes
 
 You need Python 3.11 or newer and [uv](https://github.com/astral-sh/uv). No keys and no sign-in.
+
+![Real command output from the scripted fake model: one question with no enforcement and with a pre-filter, then the four modes on seed 1. Drawn by scripts/make_demo_gif.py](docs/assets/quickstart.gif)
 
 ```bash
 git clone https://github.com/shreyas-tech7/gatedmind.git && cd gatedmind
