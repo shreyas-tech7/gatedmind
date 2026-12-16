@@ -142,7 +142,9 @@ def eval_llm(args: argparse.Namespace) -> int:
     out = args.out or ROOT / "results" / f"llm-{slug(tag)}-seed{args.seed}.json"
     evaluate.save(result, out)
     for m, st in result["retrievers"]["bm25"]["modes"].items():
-        print(f"{m:10} acc {st['accuracy']['k']}/{st['n']} leaks {st['leak_rate']['k']}")
+        print(
+            f"{m:10} acc {st['accuracy']['k']}/{st['accuracy']['n']} leaks {st['leak_rate']['k']}"
+        )
     print("wrote", out)
     return 0
 

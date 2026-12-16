@@ -46,4 +46,4 @@ The third was how much the model mattered next to the mode. Over-blocking, where
 
 Identity here is a test token, not a sign-in. The company is synthetic and small. The access rules have no deny lists, time limits or sharing links. The models are small. The judge undercounts contrived forms. The two resolvers were both written for this repo.
 
-Next we would try a frontier model through the same record lane, rules with denials, and a larger red team with an attacker that learns from earlier turns. The record lane, the cache format and the replay commands already work for that. If you want to check our counts, `gatedmind eval --llm replay:<tag>` rebuilds every table from the committed answers with no network.
+Next we would try a frontier model through the same record lane, rules with denials, and a larger red team with an attacker that learns from earlier turns. The record lane, the cache format and the replay commands already work for that. If you want to check our counts, `gatedmind eval --seed 2 --final --llm replay:<tag> --out /tmp/replay.json` rescores the committed answers for the headline table with no network.
