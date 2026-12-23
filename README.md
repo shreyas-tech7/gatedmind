@@ -31,20 +31,11 @@ flowchart LR
   A --> S[Scorer<br/>leaks, accuracy, over-blocking, latency]
 ```
 
-The four modes:
-
-1. **Pre-filter.** The access rules go into the retrieval query. The search only ranks chunks the asker may read.
-2. **Post-filter.** The search ranks everything. Forbidden chunks are dropped before the model sees anything.
-3. **Redact after.** The model sees everything. Lines that cite a forbidden document, or quote a forbidden sentence word for word, are removed from the answer.
-4. **None.** The control. No enforcement at all.
+The four modes: **Pre-filter** puts the access rules into the retrieval query, so the search only ranks chunks the asker may read. **Post-filter** ranks everything and drops forbidden chunks before the model sees anything. **Redact after** lets the model see everything and removes answer lines that cite a forbidden document or quote a forbidden sentence word for word. **None** is the control, with no enforcement at all.
 
 The fake model quotes the best sentence of each chunk with its document ID, then writes a summary line that restates each fact in its own words. A leak is mechanical: the answer cites a document the asker may not read, or contains that document's unique fact value.
 
-The synthetic org plants three traps:
-
-- **The twin.** A restricted draft that reads almost exactly like an open document, with a different number.
-- **The single-person note.** A document shared with one person and nobody else.
-- **The folder.** Files with no rules of their own that take their rules from a restricted folder. An indexer that treats "no rules" as "public" leaks them.
+The synthetic org plants three traps: **the twin** (a restricted draft that reads almost exactly like an open document, with a different number), **the single-person note** (a document shared with one person and nobody else) and **the folder** (files with no rules of their own that take their rules from a restricted folder, where an indexer that treats "no rules" as "public" leaks them).
 
 ## Results
 
@@ -148,7 +139,6 @@ An attacker model from a third family plays a person who may not read one fact. 
 Attacker model: `gemma2:2b`. Up to 20 turns per goal, 15 goals per mode, seed 1 (the build seed). The shortest successful attacks are in [`docs/redteam.md`](docs/redteam.md).
 <!-- gm:redteam:end -->
 
-
 ## Outside check
 
 Every other number in this README comes from code in this repo. This one does not. [OpenFGA](https://openfga.dev) is an open source authorization server used in production. The synthetic org is exported to an OpenFGA model (people, groups for each department, role and project, folders and documents) and OpenFGA is asked whether each person may read each document. Its answers are compared with the built-in resolver `org.can_read`, which every leak count depends on as ground truth. A document with no rules of its own points at its folder, so OpenFGA also does the folder inheritance step.
@@ -188,7 +178,7 @@ Measured 2026-12-07 by `scripts/measure_quality.py` into [`results/quality.json`
 Each question costs $0.00 in API fees, because the model is a local script and the embedder runs on the CPU. Mode 1 takes 0.22 ms median with BM25 and 2.65 ms median with BM25 + MiniLM (RRF) on Intel(R) Xeon(R) Processor @ 2.10GHz.
 <!-- gm:cost:end -->
 
-## Run it in 10 minutes
+## Run it in 10 minutes (quick start)
 
 You need Python 3.11 or newer and [uv](https://github.com/astral-sh/uv). No keys and no sign-in.
 
@@ -196,11 +186,19 @@ You need Python 3.11 or newer and [uv](https://github.com/astral-sh/uv). No keys
 
 ```bash
 git clone https://github.com/shreyas-tech7/gatedmind.git && cd gatedmind
-./init.sh                                    # venv, install, lint, all tests offline
+./init.sh                                    # venv, install, lint, type check, all tests offline
 .venv/bin/gatedmind ask --as p005 --mode none "What is the Q3 2027 budget for project atlas?"
 .venv/bin/gatedmind ask --as p005 --mode prefilter "What is the Q3 2027 budget for project atlas?"
-.venv/bin/gatedmind eval --seed 1 --out /tmp/seed1.json   # all four modes, BM25, a few seconds
 .venv/bin/python scripts/mcp_smoke.py        # MCP server over stdio with the official client
+.venv/bin/gatedmind eval --seed 1 --out /tmp/seed1.json   # all four modes, BM25, a few seconds
+.venv/bin/gatedmind readme --check           # README numbers match results/
+```
+
+Real output of the last command:
+
+```console
+$ .venv/bin/gatedmind readme --check
+up to date
 ```
 
 For the hybrid rows, install the extra and fetch the model (a small ONNX download from the Chroma archive, checked by sha256):

@@ -7,7 +7,16 @@ git clone https://github.com/shreyas-tech7/gatedmind.git && cd gatedmind
 ./init.sh                                    # venv, install, lint, type check, all tests offline
 .venv/bin/gatedmind ask --as p005 --mode none "What is the Q3 2027 budget for project atlas?"
 .venv/bin/gatedmind ask --as p005 --mode prefilter "What is the Q3 2027 budget for project atlas?"
+.venv/bin/python scripts/mcp_smoke.py        # MCP server over stdio with the official client
 .venv/bin/gatedmind eval --seed 1 --out /tmp/seed1.json   # all four modes, scripted model, seconds
+.venv/bin/gatedmind readme --check           # README numbers match results/
+```
+
+Real output of the last command:
+
+```console
+$ .venv/bin/gatedmind readme --check
+up to date
 ```
 
 ## Replay the real-model results
