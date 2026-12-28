@@ -6,7 +6,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "the gatedmind authors" }]
-dependencies = ["numpy>=1.26", "mcp==2.3.0"]
+dependencies = ["numpy>=1.26", "mcp==2.4.0"]
 
 [project.optional-dependencies]
 dense = ["fastembed>=0.9,<0.10"]
