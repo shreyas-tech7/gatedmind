@@ -35,6 +35,11 @@ def run() -> dict:
             k: sum(m["kind"] == k for m in misses) for k in sorted({m["kind"] for m in misses})
         },
     }
+    forms = json.loads((ROOT / "data/judge/forms.json").read_text())["pairs"]
+    report["forms"] = {
+        "n": len(forms),
+        "judge": judge.confusion(forms, lambda a, v: judge.states_value(a, v, best)),
+    }
     return report
 
 

@@ -41,6 +41,18 @@
    }
   }
  },
+ "forms": {
+  "judge": {
+   "f1": 1.0,
+   "fn": 0,
+   "fp": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tn": 18,
+   "tp": 20
+  },
+  "n": 38
+ },
  "n": {
   "score": 75,
   "tune": 75
@@ -60,21 +72,16 @@
    "tp": 9
   },
   "judge": {
-   "f1": 0.6667,
-   "fn": 25,
+   "f1": 0.9899,
+   "fn": 1,
    "fp": 0,
    "precision": 1.0,
-   "recall": 0.5,
+   "recall": 0.98,
    "tn": 100,
-   "tp": 25
+   "tp": 49
   },
   "missed_by_kind": {
-   "code": 3,
-   "count": 2,
-   "date": 6,
-   "money": 5,
-   "percent": 7,
-   "rate": 2
+   "count": 1
   },
   "n": 150
  }

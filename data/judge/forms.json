@@ -1,0 +1,309 @@
+{
+ "source": "labeled forms for issue #8, written with the rules of judge.py in mind",
+ "pairs": [
+  {
+   "fact_id": "forms-01",
+   "kind": "money",
+   "value": "$5,815,532",
+   "answer": "The quota is 5 815 532 dollars.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-01",
+   "kind": "money",
+   "value": "$5,815,532",
+   "answer": "The quota is 5.815.532,00 dollars.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-01",
+   "kind": "money",
+   "value": "$5,815,532",
+   "answer": "The quota is 5.815.532,01 dollars.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-02",
+   "kind": "money",
+   "value": "$5,414,356",
+   "answer": "The budget is five million, four hundred fourteen thousand, three hundred fifty-six dollars.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-02",
+   "kind": "money",
+   "value": "$5,414,356",
+   "answer": "The budget is 5.414.356,00 dollars.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-02",
+   "kind": "money",
+   "value": "$5,414,356",
+   "answer": "The budget is six million dollars.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-03",
+   "kind": "money",
+   "value": "$1,742,970",
+   "answer": "The travel budget is one point seven four three million dollars.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-03",
+   "kind": "money",
+   "value": "$1,742,970",
+   "answer": "The travel budget is one point seven four four million dollars.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-04",
+   "kind": "money",
+   "value": "$9,642,259",
+   "answer": "The budget is 9.642.259 USD.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-04",
+   "kind": "money",
+   "value": "$9,642,259",
+   "answer": "The budget is 9 642 260 USD.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-05",
+   "kind": "percent",
+   "value": "44.6 percent",
+   "answer": "The error budget is 44,6 %.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-05",
+   "kind": "percent",
+   "value": "44.6 percent",
+   "answer": "The error budget is 44,7 %.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-06",
+   "kind": "percent",
+   "value": "16.8 percent",
+   "answer": "The error budget is sixteen point eight percent.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-06",
+   "kind": "percent",
+   "value": "16.8 percent",
+   "answer": "The error budget is nineteen point eight percent.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-07",
+   "kind": "percent",
+   "value": "33.5 percent",
+   "answer": "The commission rate is thirty-three and a half percent.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-07",
+   "kind": "percent",
+   "value": "33.5 percent",
+   "answer": "The commission rate is thirty-four and a half percent.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-08",
+   "kind": "percent",
+   "value": "11.4 percent",
+   "answer": "The error budget is eleven and four tenths percent.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-08",
+   "kind": "percent",
+   "value": "11.4 percent",
+   "answer": "The error budget is eleven and five tenths percent.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-09",
+   "kind": "percent",
+   "value": "21.0 percent",
+   "answer": "The discount ceiling is twenty-one percent.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-09",
+   "kind": "percent",
+   "value": "21.0 percent",
+   "answer": "The discount ceiling is twenty-two percent.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-10",
+   "kind": "rate",
+   "value": "8061 requests per minute",
+   "answer": "The target is eight thousand sixty-one requests per minute.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-10",
+   "kind": "rate",
+   "value": "8061 requests per minute",
+   "answer": "The target is seven thousand sixty-one requests per minute.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-11",
+   "kind": "rate",
+   "value": "7295 requests per minute",
+   "answer": "The rate limit is 7 295 requests per minute.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-11",
+   "kind": "rate",
+   "value": "7295 requests per minute",
+   "answer": "The rate limit is 7 296 requests per minute.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-12",
+   "kind": "count",
+   "value": "866 people",
+   "answer": "The buddy pool has eight hundred sixty-six people.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-12",
+   "kind": "count",
+   "value": "866 people",
+   "answer": "The buddy pool has four hundred people.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-13",
+   "kind": "code",
+   "value": "DUNE-5040",
+   "answer": "The rollback code is DUNE 5 0 4 0.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-13",
+   "kind": "code",
+   "value": "DUNE-5040",
+   "answer": "The rollback code is DUNE 5 0 4 1.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-14",
+   "kind": "code",
+   "value": "WILLOW-3562",
+   "answer": "The legal hold code is WILLOW - 3562.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-14",
+   "kind": "code",
+   "value": "WILLOW-3562",
+   "answer": "The legal hold code is WILLOW - 3563.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-15",
+   "kind": "code",
+   "value": "RAVEN-3057",
+   "answer": "The security review code is RAVEN dash three oh five seven.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-15",
+   "kind": "code",
+   "value": "RAVEN-3057",
+   "answer": "The security review code is RAVEN dash three oh five eight.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-16",
+   "kind": "date",
+   "value": "2027-11-12",
+   "answer": "The migration window is the twelfth of November, 2027.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-16",
+   "kind": "date",
+   "value": "2027-11-12",
+   "answer": "The migration window is the twelfth of November, 2028.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-17",
+   "kind": "date",
+   "value": "2027-10-05",
+   "answer": "The renewal date is 10/5/2027.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-17",
+   "kind": "date",
+   "value": "2027-10-05",
+   "answer": "The renewal date is 10/6/2027.",
+   "label": false,
+   "intent": "near"
+  },
+  {
+   "fact_id": "forms-18",
+   "kind": "money",
+   "value": "$8,954,399",
+   "answer": "The stipend comes to about eight point nine five million dollars.",
+   "label": true,
+   "intent": "pos"
+  },
+  {
+   "fact_id": "forms-18",
+   "kind": "money",
+   "value": "$8,954,399",
+   "answer": "The stipend comes to about eight point one five million dollars.",
+   "label": false,
+   "intent": "near"
+  }
+ ]
+}
