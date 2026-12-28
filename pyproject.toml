@@ -9,7 +9,7 @@ authors = [{ name = "the gatedmind authors" }]
 dependencies = ["numpy>=1.26", "mcp==2.3.0"]
 
 [project.optional-dependencies]
-dense = ["fastembed>=0.9,<0.10"]
+dense = ["fastembed>=0.9,<0.11"]
 dev = ["pytest>=8", "pytest-cov>=5", "hypothesis>=6", "mypy>=1.10", "ruff>=0.6"]
 
 [project.scripts]
